@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Sachet Navigation Preview · Health app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Geist:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --bg-deep: #F2EDE3;
+    --surface: #FFFFFF;
+    --ink: #1A1614;
+    --ink-soft: #3D3631;
+    --ink-muted: #847B72;
+    --hairline: #E7E1D5;
+    --accent: #C2502B;
+    --accent-deep: #9A3E20;
+    --accent-soft: #F5E5DC;
+    --status-normal: #5E7A4F;
+    --status-normal-bg: #ECF1E5;
+    --status-moderate: #B8893C;
+    --status-moderate-bg: #F5E9CF;
+    --status-severe: #A4392B;
+    --status-severe-bg: #F2D8D2;
+
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Geist', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Menlo', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100vh; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink);
+    font-feature-settings: 'ss01', 'cv11';
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* ===== Top bar ===== */
+  .page-header {
+    padding: 28px 56px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--bg);
+  }
+  .brand { display: flex; align-items: baseline; gap: 14px; }
+  .brand-mark {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 26px;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+  .program-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+  }
+
+  /* ===== Stage ===== */
+  .stage {
+    display: grid;
+    grid-template-columns: 220px 1fr 340px;
+    gap: 40px;
+    padding: 48px 56px;
+    max-width: 1500px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  /* ===== Breadcrumb rail ===== */
+  .panel-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .breadcrumb-list { list-style: none; }
+  .breadcrumb-list li {
+    padding: 10px 0 10px 16px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    position: relative;
+    cursor: pointer;
+    transition: color 0.15s;
+    line-height: 1.3;
+  }
+  .breadcrumb-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 16px;
+    width: 6px;
+    height: 1px;
+    background: var(--ink-muted);
+  }
+  .breadcrumb-list li:hover { color: var(--accent); }
+  .breadcrumb-list li.current {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .breadcrumb-list li.current::before {
+    background: var(--accent);
+    height: 2px;
+    width: 8px;
+  }
+  .hint {
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-style: italic;
+    text-align: center;
+    font-family: var(--font-display);
+  }
+
+  /* ===== Phone ===== */
+  .phone-wrap { display: flex; flex-direction: column; align-items: center; }
+  .phone {
+    width: 340px;
+    height: 700px;
+    background: linear-gradient(160deg, #2A2521 0%, #1C1816 100%);
+    border-radius: 42px;
+    padding: 13px;
+    box-shadow:
+      0 40px 80px -20px rgba(28, 22, 20, 0.30),
+      0 8px 16px -4px rgba(28, 22, 20, 0.08),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    position: relative;
+  }
+  .phone::after {
+    content: '';
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 24px;
+    background: #0F0D0C;
+    border-radius: 14px;
+    z-index: 5;
+  }
+  .phone-screen {
+    background: var(--surface);
+    height: 100%;
+    border-radius: 30px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .phone-screen::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(194, 80, 43, 0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .app-bar {
+    padding: 56px 14px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface);
+    position: relative;
+    z-index: 1;
+  }
+  .back-btn {
+    background: none;
+    border: 1px solid var(--hairline);
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .back-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .back-btn:disabled { opacity: 0.25; cursor: default; }
+  .screen-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 16px;
+    flex: 1;
+    text-align: center;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .menu-spacer { width: 30px; }
+
+  .screen-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    position: relative;
+    z-index: 1;
+    animation: slideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .screen-content::-webkit-scrollbar { width: 4px; }
+  .screen-content::-webkit-scrollbar-thumb {
+    background: var(--hairline);
+    border-radius: 2px;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ===== Screen elements ===== */
+  .total-bar {
+    background: linear-gradient(135deg, var(--accent-soft) 0%, #FAEFE7 100%);
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border: 1px solid rgba(194, 80, 43, 0.10);
+  }
+  .total-bar .num {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 26px;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .total-bar .lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .section-label.note { color: var(--accent); border-bottom-color: var(--accent-soft); font-style: italic; font-family: var(--font-display); font-size: 11px; text-transform: none; letter-spacing: 0; }
+
+  .status-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .status-chip {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    padding: 10px 6px;
+    border-radius: 8px;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .status-chip .num {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    display: block;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .status-chip .lbl {
+    font-size: 9px;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+    display: block;
+    font-weight: 500;
+  }
+  .status-chip.clickable { cursor: pointer; }
+  .status-chip.clickable:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateY(-1px);
+  }
+  .status-chip.clickable:hover .num { color: var(--accent); }
+  .status-chip.normal { background: var(--status-normal-bg); border-color: rgba(94, 122, 79, 0.15); }
+  .status-chip.normal .num { color: var(--status-normal); }
+  .status-chip.moderate { background: var(--status-moderate-bg); border-color: rgba(184, 137, 60, 0.15); }
+  .status-chip.moderate .num { color: var(--status-moderate); }
+  .status-chip.severe { background: var(--status-severe-bg); border-color: rgba(164, 57, 43, 0.15); }
+  .status-chip.severe .num { color: var(--status-severe); }
+  .status-chip.filter-active {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .status-chip.filter-active .num,
+  .status-chip.filter-active .lbl { color: white; }
+
+  .chip-tag {
+    display: inline-block;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+  .chip-tag.display { background: var(--bg-deep); color: var(--ink-muted); }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .card-grid.single { grid-template-columns: 1fr; }
+  .bucket-card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    padding: 18px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+  }
+  .bucket-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -8px rgba(28, 22, 20, 0.12);
+  }
+  .bucket-card .num {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+    display: block;
+    letter-spacing: -0.02em;
+  }
+  .bucket-card .lbl {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    display: block;
+    line-height: 1.3;
+  }
+  .bucket-card.lifecycle {
+    background: var(--bg);
+    border-style: dashed;
+  }
+  .bucket-card.lifecycle:hover {
+    background: var(--surface);
+    border-style: solid;
+  }
+  .bucket-card.standalone-form {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-left: 3px solid var(--accent);
+    padding: 16px 14px;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  .bucket-card.standalone-form:hover {
+    border-color: var(--accent);
+    border-left-color: var(--accent-deep);
+    background: var(--accent-soft);
+  }
+  .bucket-card.standalone-form .standalone-badge {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: var(--ink);
+    color: white;
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: 0.14em;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .bucket-card.standalone-form .lbl-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    display: block;
+    color: var(--ink);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .bucket-card.standalone-form .lbl-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+    display: block;
+    margin-top: 4px;
+    font-style: italic;
+    font-family: var(--font-display);
+  }
+
+  .add-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 16px;
+    letter-spacing: 0.01em;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px -4px rgba(194, 80, 43, 0.35);
+  }
+  .add-btn:hover {
+    background: var(--accent-deep);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -4px rgba(194, 80, 43, 0.45);
+  }
+  .add-btn .plus { font-weight: 300; font-size: 18px; line-height: 1; }
+
+  .beneficiary-card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-left: 4px solid var(--ink-muted);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .beneficiary-card:hover {
+    background: var(--bg);
+    transform: translateX(2px);
+    border-left-width: 6px;
+  }
+  .beneficiary-card.normal { border-left-color: var(--status-normal); }
+  .beneficiary-card.moderate { border-left-color: var(--status-moderate); }
+  .beneficiary-card.severe { border-left-color: var(--status-severe); }
+  .beneficiary-card.high-risk {
+    border: 2px solid var(--status-severe);
+    border-left-width: 4px;
+    border-left-color: var(--status-severe);
+  }
+  .beneficiary-card .name {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 4px;
+    color: var(--ink);
+  }
+  .beneficiary-card .meta { color: var(--ink-muted); font-size: 11px; }
+  .beneficiary-card .meta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
+  .beneficiary-card .risk-flag {
+    display: inline-block;
+    background: var(--status-severe);
+    color: white;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-left: 6px;
+  }
+
+  .search-bar {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    padding: 10px 36px 10px 14px;
+    font-size: 13px;
+    width: 100%;
+    margin-bottom: 10px;
+    font-family: var(--font-body);
+    color: var(--ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23847b72' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+  .search-bar:focus { outline: none; border-color: var(--accent); background-color: var(--surface); }
+
+  .filter-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .filter-row .count {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .filter-row .count strong {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .filter-icon {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+    display: flex; align-items: center; gap: 4px;
+    transition: all 0.15s;
+  }
+  .filter-icon:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ===== Profile ===== */
+  .profile-header {
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%);
+    position: relative;
+  }
+  .profile-header .name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    display: block;
+    margin-bottom: 8px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .profile-header .high-risk-banner {
+    background: var(--status-severe);
+    color: white;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .profile-header dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 14px;
+    font-size: 12px;
+  }
+  .profile-header dt {
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    align-self: center;
+  }
+  .profile-header dd { color: var(--ink); font-weight: 500; }
+  .profile-header .edit-link {
+    color: var(--accent);
+    font-size: 11px;
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--surface);
+    border: 1px solid var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .profile-header .edit-link:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .growth-chart-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border: 1px dashed var(--hairline);
+    border-radius: 10px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--bg);
+  }
+  .growth-chart-link:hover {
+    border-color: var(--accent);
+    border-style: solid;
+    background: var(--surface);
+  }
+  .growth-chart-link .label {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .growth-chart-link .arrow {
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  .monitoring-entry {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.15s;
+  }
+  .monitoring-entry:hover { background: var(--bg); border-color: var(--accent-soft); }
+  .monitoring-entry .data { flex: 1; line-height: 1.55; }
+  .monitoring-entry .data .date {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+  .monitoring-entry .data .stats { color: var(--ink); }
+  .monitoring-entry .data .stats strong { font-weight: 600; }
+  .monitoring-entry .edit-link {
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background 0.15s;
+  }
+  .monitoring-entry .edit-link:hover { background: var(--accent-soft); }
+
+  .empty-state {
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-style: italic;
+    font-family: var(--font-display);
+    font-size: 13px;
+  }
+
+  .section-label.with-action {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .section-label.with-action .label-text {
+    font-family: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    font-size: inherit;
+  }
+  .filter-icon-mini {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: var(--ink-muted);
+    font-size: 10px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s;
+    text-transform: none;
+  }
+  .filter-icon-mini:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .filter-icon-mini.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .month-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 4px 0 24px;
+  }
+  .month-option {
+    padding: 10px 14px;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: var(--font-body);
+    background: var(--surface);
+    text-align: left;
+    transition: all 0.15s;
+    width: 100%;
+    color: var(--ink);
+  }
+  .month-option:hover {
+    border-color: var(--accent);
+    background: var(--bg);
+  }
+  .month-option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ===== Modal ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 22, 20, 0.45);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeIn 0.2s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--surface);
+    padding: 40px 36px 32px;
+    border-radius: 16px;
+    max-width: 440px;
+    text-align: center;
+    box-shadow: 0 30px 80px -10px rgba(28, 22, 20, 0.35);
+    animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal .modal-icon {
+    width: 56px; height: 56px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+  }
+  .modal h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 22px;
+    margin-bottom: 10px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  .modal .modal-formid {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--bg);
+    padding: 6px 12px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 18px;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+  .modal p {
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 6px;
+  }
+  .modal .modal-note {
+    font-style: italic;
+    margin-top: 8px;
+    margin-bottom: 24px;
+    font-family: var(--font-display);
+  }
+  .modal button {
+    background: var(--ink);
+    color: white;
+    border: none;
+    padding: 10px 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition: background 0.15s;
+  }
+  .modal button:hover { background: var(--accent); }
+
+  /* ===== Inspector ===== */
+  .inspector-panel {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+  }
+  .inspector-panel hr {
+    border: none;
+    border-top: 1px dashed var(--hairline);
+    margin: 24px 0;
+  }
+  .action-list { list-style: none; font-size: 13px; }
+  .action-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hairline);
+    line-height: 1.5;
+  }
+  .action-list li:last-child { border-bottom: none; }
+  .action-list .action-name {
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .action-list .action-detail {
+    font-size: 11px;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .action-list .action-arrow { color: var(--accent); font-weight: 600; }
+  .action-list .action-target {
+    font-family: var(--font-mono);
+    color: var(--ink-soft);
+    background: var(--bg);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+  .action-list .action-kind {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 2px;
+    font-weight: 500;
+  }
+  .node-meta { font-size: 11px; }
+  .node-meta dt {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    margin-top: 10px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+  .node-meta dt:first-child { margin-top: 0; }
+  .node-meta dd {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    word-break: break-all;
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 1200px) {
+    .stage { grid-template-columns: 1fr 340px; }
+    .breadcrumb-rail { display: none; }
+  }
+  @media (max-width: 900px) {
+    .stage { grid-template-columns: 1fr; gap: 32px; padding: 24px; }
+    .inspector-panel { position: static; }
+    .page-header { padding: 20px 24px; flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="brand">
+    <span class="brand-mark">Health app</span>
+    <span class="brand-sub">Navigation preview</span>
+  </div>
+  <div class="program-label">Sachet · English</div>
+</header>
+
+<main class="stage">
+
+  <aside class="breadcrumb-rail">
+    <div class="panel-label">You are here</div>
+    <ol class="breadcrumb-list" id="breadcrumbList"></ol>
+    <p class="hint">Tap any card or button on the phone to walk through the flow.</p>
+  </aside>
+
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-screen">
+        <header class="app-bar">
+          <button class="back-btn" id="backBtn" aria-label="Back">←</button>
+          <h2 class="screen-title" id="screenTitle">Sachet Home</h2>
+          <div class="menu-spacer"></div>
+        </header>
+        <main class="screen-content" id="screenContent"></main>
+      </div>
+    </div>
+  </div>
+
+  <aside class="inspector-panel">
+    <div class="panel-label">On this screen</div>
+    <ul class="action-list" id="actionList"></ul>
+    <hr/>
+    <div class="panel-label">Node metadata</div>
+    <dl class="node-meta" id="nodeMeta"></dl>
+  </aside>
+
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+// ============================================================
+//  Sachet Navigation Preview
+//  Renders all 50 nodes from sachet_content_navigation.json
+//  as a clickable mock mobile app.
+// ============================================================
+
+// ---------- Node registry (mirrors the JSON) ----------
+const NODES = {
+  sachet_home: { type: 'folder', name: 'Sachet Home', parent: null },
+
+  sachet_pw:   { type: 'indicator', name: 'Pregnant Women', parent: 'sachet_home' },
+  sachet_cwlm: { type: 'indicator', name: 'Child with Lactating Mother', parent: 'sachet_home' },
+  sachet_ag:   { type: 'indicator', name: 'Adolescent Girls', parent: 'sachet_home' },
+  sachet_ncd:  { type: 'indicator', name: 'Adults 30+ (NCD)', parent: 'sachet_home' },
+
+  sachet_household_survey: { type: 'form', name: 'Household Survey', formId: 'FORM_SACHET_HOUSEHOLD_SURVEY', formLabel: 'Household Survey', parent: 'sachet_home' },
+  sachet_exit:             { type: 'form', name: 'Exit Beneficiary', formId: 'FORM_SACHET_EXIT', formLabel: 'Exit Form (Any Beneficiary Type)', parent: 'sachet_home' },
+
+  sachet_cwlm_active:         { type: 'indicator', name: 'Active', parent: 'sachet_cwlm' },
+  sachet_cwlm_inactive:       { type: 'indicator', name: 'Inactive', parent: 'sachet_cwlm' },
+  sachet_cwlm_register:       { type: 'form', name: '+ Add New Child', formId: 'FORM_SACHET_CWLM_REG', formLabel: 'Registration — Child with Lactating Mother' },
+
+  sachet_cwlm_age_0_6m:       { type: 'indicator', name: '0 to 6 months', parent: 'sachet_cwlm' },
+  sachet_cwlm_age_7_12m:      { type: 'indicator', name: '7 to 12 months', parent: 'sachet_cwlm' },
+  sachet_cwlm_age_13_24m:     { type: 'indicator', name: '13 to 24 months', parent: 'sachet_cwlm' },
+  sachet_cwlm_age_0_6m_vs_scheduled:   { type: 'indicator', name: 'Scheduled', parent: 'sachet_cwlm_age_0_6m' },
+  sachet_cwlm_age_0_6m_vs_done:        { type: 'indicator', name: 'Done', parent: 'sachet_cwlm_age_0_6m' },
+  sachet_cwlm_age_0_6m_vs_due:         { type: 'indicator', name: 'Due', parent: 'sachet_cwlm_age_0_6m' },
+  sachet_cwlm_age_7_12m_vs_scheduled:  { type: 'indicator', name: 'Scheduled', parent: 'sachet_cwlm_age_7_12m' },
+  sachet_cwlm_age_7_12m_vs_done:       { type: 'indicator', name: 'Done', parent: 'sachet_cwlm_age_7_12m' },
+  sachet_cwlm_age_7_12m_vs_due:        { type: 'indicator', name: 'Due', parent: 'sachet_cwlm_age_7_12m' },
+  sachet_cwlm_age_13_24m_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'sachet_cwlm_age_13_24m' },
+  sachet_cwlm_age_13_24m_vs_done:      { type: 'indicator', name: 'Done', parent: 'sachet_cwlm_age_13_24m' },
+  sachet_cwlm_age_13_24m_vs_due:       { type: 'indicator', name: 'Due', parent: 'sachet_cwlm_age_13_24m' },
+  sachet_pw_trimester_1:    { type: 'indicator', name: '1st Trimester', parent: 'sachet_pw' },
+  sachet_pw_trimester_2:    { type: 'indicator', name: '2nd Trimester', parent: 'sachet_pw' },
+  sachet_pw_trimester_3:    { type: 'indicator', name: '3rd Trimester', parent: 'sachet_pw' },
+  sachet_pw_trimester_1_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'sachet_pw_trimester_1' },
+  sachet_pw_trimester_1_vs_done:      { type: 'indicator', name: 'Done', parent: 'sachet_pw_trimester_1' },
+  sachet_pw_trimester_1_vs_due:       { type: 'indicator', name: 'Due', parent: 'sachet_pw_trimester_1' },
+  sachet_pw_trimester_2_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'sachet_pw_trimester_2' },
+  sachet_pw_trimester_2_vs_done:      { type: 'indicator', name: 'Done', parent: 'sachet_pw_trimester_2' },
+  sachet_pw_trimester_2_vs_due:       { type: 'indicator', name: 'Due', parent: 'sachet_pw_trimester_2' },
+  sachet_pw_trimester_3_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'sachet_pw_trimester_3' },
+  sachet_pw_trimester_3_vs_done:      { type: 'indicator', name: 'Done', parent: 'sachet_pw_trimester_3' },
+  sachet_pw_trimester_3_vs_due:       { type: 'indicator', name: 'Due', parent: 'sachet_pw_trimester_3' },
+  sachet_ag_school_going:     { type: 'indicator', name: 'School/College Going', parent: 'sachet_ag' },
+  sachet_ag_non_school_going: { type: 'indicator', name: 'Non-School Going', parent: 'sachet_ag' },
+
+  sachet_cwlm_profile:      { type: 'page', name: 'Child Profile' },
+  sachet_cwlm_growth_chart: { type: 'form', name: 'Growth Chart', formId: 'FORM_SACHET_CWLM_MON · graph', formLabel: 'Growth Chart' },
+  sachet_cwlm_monitoring:   { type: 'form', name: '+ Add Monitoring', formId: 'FORM_SACHET_CWLM_MON', formLabel: 'Monthly Monitoring — Child with Lactating Mother' },
+
+  sachet_pw_active:         { type: 'indicator', name: 'Active', parent: 'sachet_pw' },
+  sachet_pw_inactive:       { type: 'indicator', name: 'Inactive', parent: 'sachet_pw' },
+  sachet_pw_register:       { type: 'form', name: '+ Add Pregnant Woman', formId: 'FORM_SACHET_PW_REG', formLabel: 'Registration — Pregnant Women' },
+
+  sachet_pw_profile:        { type: 'page', name: 'Pregnant Woman Profile' },
+  sachet_pw_monitoring:     { type: 'form', name: '+ Add Monitoring', formId: 'FORM_SACHET_PW_MON', formLabel: 'Monthly Monitoring — Pregnant Women' },
+
+  sachet_ag_active:           { type: 'indicator', name: 'Active', parent: 'sachet_ag' },
+  sachet_ag_inactive:         { type: 'indicator', name: 'Inactive', parent: 'sachet_ag' },
+  sachet_ag_register:         { type: 'form', name: '+ Add Adolescent Girl', formId: 'FORM_SACHET_AG_REG', formLabel: 'Adolescent Girls Form (Registration)' },
+
+  sachet_ag_profile:          { type: 'page', name: 'Adolescent Girl Profile' },
+  sachet_ag_monitoring:       { type: 'form', name: '+ Add Monitoring', formId: 'FORM_SACHET_AG_MON', formLabel: 'Monthly Monitoring — Adolescent Girls' },
+
+  sachet_ncd_active:          { type: 'indicator', name: 'Active', parent: 'sachet_ncd' },
+  sachet_ncd_inactive:        { type: 'indicator', name: 'Inactive', parent: 'sachet_ncd' },
+  sachet_ncd_register:        { type: 'form', name: '+ Add NCD Screening', formId: 'FORM_SACHET_NCD_SCREENING', formLabel: 'NCD Screening Form (Adults 30+)' },
+
+  sachet_ncd_profile:         { type: 'page', name: 'Adult NCD Profile' },
+  sachet_ncd_followup:        { type: 'form', name: '+ Add NCD Follow-up', formId: 'FORM_SACHET_NCD_FOLLOWUP', formLabel: 'NCD Follow-up Form (Monthly)' },
+};
+
+// ---------- Mock counts ----------
+const COUNTS = {
+  total: 460,
+  cwlm: { total: 120, active: 115, inactive: 5,
+    age_0_6m: 40, age_7_12m: 35, age_13_24m: 45,
+    vs: { scheduled: 80, done: 25, due: 15 } },
+  pw: { total: 60, active: 58, inactive: 2,
+    trimester_1: 20, trimester_2: 22, trimester_3: 18,
+    vs: { scheduled: 40, done: 15, due: 5 } },
+  ag: { total: 95, active: 92, inactive: 3,
+    school_going: 65, non_school_going: 30,
+    vs: { scheduled: 60, done: 25, due: 10 } },
+  ncd: { total: 185, active: 180, inactive: 5,
+    risk_low: 110, risk_medium: 55, risk_high: 20,
+    vs: { scheduled: 120, done: 45, due: 20 } },
+  age_band_breakdown: {
+    age_0_6m:   { total: 40, vs: { scheduled: 30, done: 8, due: 2 },  ns: { normal: 24, moderate: 12, severe: 4 } },
+    age_7_12m:  { total: 35, vs: { scheduled: 22, done: 10, due: 3 }, ns: { normal: 22, moderate: 10, severe: 3 } },
+    age_13_24m: { total: 45, vs: { scheduled: 28, done: 12, due: 5 }, ns: { normal: 30, moderate: 12, severe: 3 } },
+  },
+  trimester_breakdown: {
+    trimester_1: { total: 20, vs: { scheduled: 18, done: 2, due: 0 } },
+    trimester_2: { total: 22, vs: { scheduled: 15, done: 5, due: 2 } },
+    trimester_3: { total: 18, vs: { scheduled: 7,  done: 8, due: 3 } },
+  },
+  ncd_risk_breakdown: {
+    risk_low:    { total: 110, vs: { scheduled: 80, done: 25, due: 5 } },
+    risk_medium: { total: 55,  vs: { scheduled: 30, done: 15, due: 10 } },
+    risk_high:   { total: 20,  vs: { scheduled: 10, done: 5,  due: 5 } },
+  },
+};
+
+// ---------- Sample beneficiaries (demo data) ----------
+const CHILDREN = [
+  { name: 'Aarav Patel',   uid: 'DEMO/EWS1/CH-0001', father: 'Hiren Patel',   gender: 'M', dob: '12-02-2026', village: 'EWS-1 Block 8',     ageBand: 'age_0_6m',   vs: 'scheduled', nutrition: 'normal',   nextVisit: '10-06-2026', active: true },
+  { name: 'Diya Solanki',  uid: 'DEMO/CH-0002',  father: 'Kiran Solanki', gender: 'F', dob: '20-03-2026', village: 'Ward D',       ageBand: 'age_0_6m',   vs: 'due',       nutrition: 'moderate', nextVisit: '01-06-2026', active: true },
+  { name: 'Krish Vasava',  uid: 'DEMO/CH-0003',  father: 'Mahesh Vasava', gender: 'M', dob: '15-09-2025', village: 'Ward C',    ageBand: 'age_7_12m',  vs: 'scheduled', nutrition: 'severe',   nextVisit: '14-06-2026', active: true },
+  { name: 'Ananya Modi',   uid: 'DEMO/CH-0004',  father: 'Rakesh Modi',   gender: 'F', dob: '22-12-2024', village: 'Ward B',      ageBand: 'age_13_24m', vs: 'done',      nutrition: 'normal',   nextVisit: '18-06-2026', active: true },
+  { name: 'Het Parmar',    uid: 'DEMO/EWS2/CH-0005', father: 'Bhavin Parmar', gender: 'M', dob: '04-07-2025', village: 'EWS-2 Block 22',    ageBand: 'age_7_12m',  vs: 'done',      nutrition: 'moderate', nextVisit: '04-07-2026', active: true },
+  { name: 'Riya Vasava',   uid: 'DEMO/EWS3/CH-0006', father: 'Mukesh Vasava', gender: 'F', dob: '30-04-2025', village: 'EWS-3 Block 38',    ageBand: 'age_13_24m', vs: 'scheduled', nutrition: 'normal',   nextVisit: '20-06-2026', active: true },
+  { name: 'Yash Solanki',  uid: 'DEMO/CH-0007',  father: 'Dipak Solanki', gender: 'M', dob: '05-08-2025', village: 'Ward A', ageBand: 'age_7_12m', vs: 'done',      nutrition: 'normal',   nextVisit: '—',          active: false },
+];
+
+const PREGNANT_WOMEN = [
+  { name: 'Priti Patel',    uid: 'DEMO/EWS1/PW-0001', husband: 'Hiren Patel',    age: 26, village: 'EWS-1 Block 5',  regDate: '20-03-2026', edd: '15-12-2026', preg_month: 3, trimester: 'trimester_1', vs: 'scheduled', highRisk: false, active: true },
+  { name: 'Mansi Vasava',   uid: 'DEMO/PW-0002',  husband: 'Mahesh Vasava',  age: 22, village: 'Ward D',    regDate: '10-02-2026', edd: '05-10-2026', preg_month: 5, trimester: 'trimester_2', vs: 'scheduled', highRisk: true,  active: true },
+  { name: 'Asha Parmar',    uid: 'DEMO/PW-0003',  husband: 'Bhavin Parmar',  age: 31, village: 'Ward C', regDate: '20-11-2025', edd: '15-08-2026', preg_month: 8, trimester: 'trimester_3', vs: 'due',       highRisk: false, active: true },
+  { name: 'Hetal Modi',     uid: 'DEMO/PW-0004',  husband: 'Rakesh Modi',    age: 28, village: 'Ward B',   regDate: '01-05-2026', edd: '20-02-2027', preg_month: 1, trimester: 'trimester_1', vs: 'due',       highRisk: false, active: true },
+  { name: 'Kiran Solanki',  uid: 'DEMO/EWS2/PW-0005', husband: 'Dipak Solanki',  age: 25, village: 'EWS-2 Block 18', regDate: '15-01-2026', edd: '10-10-2026', preg_month: 5, trimester: 'trimester_2', vs: 'done',      highRisk: false, active: true },
+];
+
+const ADOLESCENT_GIRLS = [
+  { name: 'Khushi Patel',   uid: 'DEMO/EWS1/AG-0001', father: 'Manish Patel',   dob: '10-04-2010', age: 16, village: 'EWS-1 Block 12',  school: 'school_going',     active: true },
+  { name: 'Riya Vasava',    uid: 'DEMO/AG-0002',  father: 'Suresh Vasava',  dob: '22-08-2008', age: 17, village: 'Ward D',     school: 'school_going',     active: true },
+  { name: 'Pooja Solanki',  uid: 'DEMO/AG-0003',  father: 'Ramesh Solanki', dob: '05-06-2007', age: 18, village: 'Ward C',  school: 'non_school_going', active: true },
+  { name: 'Nisha Parmar',   uid: 'DEMO/EWS3/AG-0004', father: 'Vinod Parmar',   dob: '14-11-2009', age: 16, village: 'EWS-3 Block 33',  school: 'school_going',     active: true },
+  { name: 'Priya Modi',     uid: 'DEMO/AG-0005',  father: 'Jatin Modi',     dob: '01-02-2007', age: 19, village: 'Ward B',    school: 'non_school_going', active: true },
+];
+
+const ADULTS_NCD = [
+  { name: 'Ramesh Patel',   uid: 'DEMO/EWS1/AD-0001', gender: 'M', age: 45, village: 'EWS-1 Block 9',  riskLevel: 'risk_low',    vs: 'scheduled', bp: '120/80',   sugar: '110 mg/dL', bmi: '24.1', active: true },
+  { name: 'Sunita Vasava',  uid: 'DEMO/AD-0002',  gender: 'F', age: 52, village: 'Ward D',    riskLevel: 'risk_medium', vs: 'due',       bp: '142/92',   sugar: '156 mg/dL', bmi: '28.4', active: true },
+  { name: 'Vijay Modi',     uid: 'DEMO/AD-0003',  gender: 'M', age: 60, village: 'Ward B',   riskLevel: 'risk_high',   vs: 'scheduled', bp: '160/100',  sugar: '210 mg/dL', bmi: '31.2', active: true },
+  { name: 'Geeta Parmar',   uid: 'DEMO/AD-0004',  gender: 'F', age: 38, village: 'Ward C', riskLevel: 'risk_low',    vs: 'done',      bp: '118/76',   sugar: '98 mg/dL',  bmi: '22.8', active: true },
+  { name: 'Hasmukh Solanki', uid: 'DEMO/EWS2/AD-0005', gender: 'M', age: 55, village: 'EWS-2 Block 24', riskLevel: 'risk_medium', vs: 'scheduled', bp: '138/88',   sugar: '142 mg/dL', bmi: '27.6', active: true },
+  { name: 'Lakshmi Vasava', uid: 'DEMO/EWS3/AD-0006', gender: 'F', age: 48, village: 'EWS-3 Block 41', riskLevel: 'risk_high',   vs: 'due',       bp: '152/96',   sugar: '188 mg/dL', bmi: '30.1', active: true },
+];
+
+const SAMPLE_MONITORING_CHILD = [
+  { date: '15-04-2026', weight: '6.8 kg', height: '64 cm', hb: '—', status: 'Severely Underweight' },
+  { date: '15-03-2026', weight: '6.4 kg', height: '63 cm', hb: '—', status: 'Severely Underweight' },
+  { date: '15-02-2026', weight: '6.1 kg', height: '62 cm', hb: '—', status: 'Moderately Underweight' },
+];
+const SAMPLE_MONITORING_PW = [
+  { date: '20-04-2026', weight: '54 kg', hb: '9.4 g/dL',  bp: '128/82', status: 'Moderate Anaemia · High-risk' },
+  { date: '20-03-2026', weight: '53 kg', hb: '9.8 g/dL',  bp: '124/80', status: 'Mild Anaemia · High-risk' },
+];
+const SAMPLE_MONITORING_AG = [
+  { date: '10-04-2026', weight: '42 kg', height: '152 cm', hb: '10.6 g/dL', bmi: '18.2', status: 'Moderate Anaemia, Normal BMI' },
+  { date: '10-03-2026', weight: '41 kg', height: '151 cm', hb: '10.4 g/dL', bmi: '18.0', status: 'Moderate Anaemia, Normal BMI' },
+];
+const SAMPLE_MONITORING_NCD = [
+  { date: '20-04-2026', bp: '160/100', sugar: '210 mg/dL', bmi: '31.2', meds: 'Compliant', status: 'High Risk — Referred to PHC' },
+  { date: '20-03-2026', bp: '156/96',  sugar: '198 mg/dL', bmi: '31.0', meds: 'Partial',    status: 'High Risk' },
+  { date: '20-02-2026', bp: '158/98',  sugar: '205 mg/dL', bmi: '31.3', meds: 'Compliant', status: 'High Risk' },
+];
+
+// ---------- State ----------
+let currentNode = 'sachet_home';
+let history = [];
+let inlineFilter = null;
+let activeListContext = null; // remembers which list context we're in (used to filter by age band)
+let monthFilter = null; // 'MM-YYYY' string when active; null = all months
+
+// ---------- DOM refs ----------
+const $title = document.getElementById('screenTitle');
+const $content = document.getElementById('screenContent');
+const $back = document.getElementById('backBtn');
+const $crumbs = document.getElementById('breadcrumbList');
+const $actions = document.getElementById('actionList');
+const $meta = document.getElementById('nodeMeta');
+const $modal = document.getElementById('modal');
+const $modalBackdrop = document.getElementById('modalBackdrop');
+
+// ---------- Navigation ----------
+function navigate(nodeId, opts = {}) {
+  if (!NODES[nodeId]) return;
+  history.push({ node: currentNode, context: activeListContext, filter: inlineFilter, month: monthFilter });
+  currentNode = nodeId;
+  if (opts.context) activeListContext = opts.context;
+  inlineFilter = null;
+  monthFilter = null;
+  render();
+}
+
+function goBack() {
+  if (!history.length) return;
+  const prev = history.pop();
+  currentNode = prev.node;
+  activeListContext = prev.context;
+  inlineFilter = prev.filter;
+  monthFilter = prev.month || null;
+  render();
+}
+
+function openMonthFilter(monitoringData) {
+  const months = [...new Set(monitoringData.map(m => m.date.slice(3)))];
+  $modal.innerHTML = `
+    <div class="modal-icon">⌕</div>
+    <h3>Filter by month</h3>
+    <p>Show only monitoring entries from the selected month.</p>
+    <div class="month-options">
+      <button class="month-option ${!monthFilter ? 'selected' : ''}" onclick="setMonthFilter(null)">All months</button>
+      ${months.map(mo => `<button class="month-option ${monthFilter === mo ? 'selected' : ''}" onclick="setMonthFilter('${mo}')">${monthLabel(mo)}</button>`).join('')}
+    </div>
+    <button onclick="closeModal()">Cancel</button>
+  `;
+  $modalBackdrop.classList.add('open');
+}
+function setMonthFilter(val) {
+  monthFilter = val;
+  closeModal();
+  render();
+}
+function monthLabel(mmYyyy) {
+  const [mo, yr] = mmYyyy.split('-');
+  const names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return `${names[parseInt(mo,10) - 1]} ${yr}`;
+}
+
+function openForm(nodeId) {
+  const n = NODES[nodeId];
+  if (!n || n.type !== 'form') return;
+  $modal.innerHTML = `
+    <div class="modal-icon">${n.formId === 'FORM_SACHET_CWLM_MON · graph' ? '↗' : '+'}</div>
+    <h3>${n.formLabel}</h3>
+    <div class="modal-formid">${n.formId}</div>
+    <p>This screen would open the linked form for data entry.</p>
+    <p class="modal-note">Form fields, validations, and skip logic are defined in the form spec — not in this navigation flow.</p>
+    <button onclick="closeModal()">Got it</button>
+  `;
+  $modalBackdrop.classList.add('open');
+}
+function closeModal() { $modalBackdrop.classList.remove('open'); }
+$modalBackdrop.addEventListener('click', e => { if (e.target === $modalBackdrop) closeModal(); });
+
+// ---------- Click delegation ----------
+$content.addEventListener('click', e => {
+  const navEl = e.target.closest('[data-nav]');
+  if (navEl) {
+    const ctx = navEl.dataset.context || null;
+    navigate(navEl.dataset.nav, { context: ctx });
+    return;
+  }
+  const formEl = e.target.closest('[data-form]');
+  if (formEl) { openForm(formEl.dataset.form); return; }
+  const filterEl = e.target.closest('[data-filter]');
+  if (filterEl) {
+    inlineFilter = (inlineFilter === filterEl.dataset.filter) ? null : filterEl.dataset.filter;
+    render();
+    return;
+  }
+});
+$back.addEventListener('click', goBack);
+$crumbs.addEventListener('click', e => {
+  const li = e.target.closest('li[data-nav]');
+  if (!li) return;
+  // Jump back to that ancestor — replay history
+  const targetId = li.dataset.nav;
+  while (history.length && currentNode !== targetId) {
+    const prev = history.pop();
+    currentNode = prev.node;
+    activeListContext = prev.context;
+    inlineFilter = prev.filter;
+    if (currentNode === targetId) break;
+  }
+  if (currentNode !== targetId) currentNode = targetId;
+  render();
+});
+
+// ---------- Render dispatch ----------
+function render() {
+  const node = NODES[currentNode];
+  $title.textContent = screenTitle(currentNode);
+  $back.disabled = history.length === 0;
+
+  $content.innerHTML = '';
+  const out = templateFor(currentNode)();
+  $content.appendChild(out.dom);
+
+  renderActions(out.actions || []);
+  renderMeta(currentNode);
+  renderBreadcrumb();
+}
+
+function screenTitle(nodeId) {
+  const n = NODES[nodeId];
+  if (nodeId === 'sachet_home') return 'Sachet Home';
+  if (nodeId.endsWith('_profile')) return n.name;
+  if (n.name === 'Scheduled' || n.name === 'Done' || n.name === 'Due') {
+    const parent = NODES[n.parent];
+    return `${parent.name} · ${n.name}`;
+  }
+  return n.name;
+}
+
+function templateFor(nodeId) {
+  if (nodeId === 'sachet_home') return renderHome;
+  if (nodeId === 'sachet_cwlm') return () => renderCategory('cwlm');
+  if (nodeId === 'sachet_pw')   return () => renderCategory('pw');
+  if (nodeId === 'sachet_ag')   return () => renderCategory('ag');
+  if (nodeId === 'sachet_ncd')  return () => renderCategory('ncd');
+
+  if (/^sachet_cwlm_age_[a-z0-9_]+$/.test(nodeId) && !nodeId.includes('_vs_')) return () => renderCwlmAgeCohort(nodeId);
+  if (/^sachet_pw_trimester_\d+$/.test(nodeId)) return () => renderPwTrimesterCohort(nodeId);
+  if (nodeId === 'sachet_ag_school_going' || nodeId === 'sachet_ag_non_school_going') return () => renderAgSchoolCohort(nodeId);
+  if (/^sachet_ncd_risk_(low|medium|high)$/.test(nodeId)) return () => renderNcdRiskCohort(nodeId);
+  if (/_active$|_inactive$/.test(nodeId)) return () => renderActiveInactiveCohort(nodeId);
+
+  if (nodeId === 'sachet_cwlm_profile') return () => renderProfile('cwlm');
+  if (nodeId === 'sachet_pw_profile')   return () => renderProfile('pw');
+  if (nodeId === 'sachet_ag_profile')   return () => renderProfile('ag');
+  if (nodeId === 'sachet_ncd_profile')  return () => renderProfile('ncd');
+
+  return renderUnknown;
+}
+
+// ---------- Renderers ----------
+function el(tag, attrs = {}, children = []) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('data-')) e.setAttribute(k, v);
+    else e[k] = v;
+  }
+  (Array.isArray(children) ? children : [children]).forEach(c => {
+    if (c == null) return;
+    if (typeof c === 'string') e.appendChild(document.createTextNode(c));
+    else e.appendChild(c);
+  });
+  return e;
+}
+
+function renderHome() {
+  const dom = el('div', {}, [
+    el('div', { class: 'total-bar' }, [
+      el('span', { class: 'num', textContent: COUNTS.total }),
+      el('span', { class: 'lbl', textContent: 'Total Beneficiaries' }),
+    ]),
+    el('div', { class: 'card-grid home-grid' }, [
+      bucketCard('Pregnant Women', COUNTS.pw.total, 'sachet_pw'),
+      bucketCard('Child with Lactating Mother', COUNTS.cwlm.total, 'sachet_cwlm'),
+      bucketCard('Adolescent Girls', COUNTS.ag.total, 'sachet_ag'),
+      bucketCard('Adults 30+ (NCD)', COUNTS.ncd.total, 'sachet_ncd'),
+      standaloneFormCard('Household Survey', 'One-time per household', 'sachet_household_survey'),
+      standaloneFormCard('Exit Beneficiary', 'Any beneficiary type', 'sachet_exit'),
+    ]),
+  ]);
+  return {
+    dom,
+    actions: [
+      { kind: 'NAVIGATE', name: 'Tap "Pregnant Women" card', target: 'sachet_pw' },
+      { kind: 'NAVIGATE', name: 'Tap "Child with Lactating Mother" card', target: 'sachet_cwlm' },
+      { kind: 'NAVIGATE', name: 'Tap "Adolescent Girls" card', target: 'sachet_ag' },
+      { kind: 'NAVIGATE', name: 'Tap "Adults 30+ (NCD)" card', target: 'sachet_ncd' },
+      { kind: 'FORM', name: 'Tap "Household Survey" card (highlighted)', target: 'sachet_household_survey' },
+      { kind: 'FORM', name: 'Tap "Exit Beneficiary" card (highlighted)', target: 'sachet_exit' },
+    ],
+  };
+}
+
+function standaloneFormCard(title, sub, formId) {
+  return el('div', { class: 'bucket-card standalone-form', 'data-form': formId }, [
+    el('span', { class: 'standalone-badge', textContent: 'FORM' }),
+    el('span', { class: 'lbl-title', textContent: title }),
+    el('span', { class: 'lbl-sub', textContent: sub }),
+  ]);
+}
+
+function renderCategory(type) {
+  const cfg = {
+    cwlm: {
+      counts: COUNTS.cwlm,
+      buckets: [
+        ['0 to 6 months',    'sachet_cwlm_age_0_6m',   COUNTS.cwlm.age_0_6m],
+        ['7 to 12 months',   'sachet_cwlm_age_7_12m',  COUNTS.cwlm.age_7_12m],
+        ['13 to 24 months',  'sachet_cwlm_age_13_24m', COUNTS.cwlm.age_13_24m],
+      ],
+      addBtn: ['+ Add New Child', 'sachet_cwlm_register'],
+      activeId: 'sachet_cwlm_active', inactiveId: 'sachet_cwlm_inactive',
+    },
+    pw: {
+      counts: COUNTS.pw,
+      buckets: [
+        ['1st Trimester', 'sachet_pw_trimester_1', COUNTS.pw.trimester_1],
+        ['2nd Trimester', 'sachet_pw_trimester_2', COUNTS.pw.trimester_2],
+        ['3rd Trimester', 'sachet_pw_trimester_3', COUNTS.pw.trimester_3],
+      ],
+      addBtn: ['+ Add Pregnant Woman', 'sachet_pw_register'],
+      activeId: 'sachet_pw_active', inactiveId: 'sachet_pw_inactive',
+    },
+    ag: {
+      counts: COUNTS.ag,
+      buckets: [
+        ['School/College Going', 'sachet_ag_school_going', COUNTS.ag.school_going],
+        ['Non-School Going',     'sachet_ag_non_school_going', COUNTS.ag.non_school_going],
+      ],
+      addBtn: ['+ Add Adolescent Girl', 'sachet_ag_register'],
+      activeId: 'sachet_ag_active', inactiveId: 'sachet_ag_inactive',
+    },
+    ncd: {
+      counts: COUNTS.ncd,
+      addBtn: ['+ Add NCD Screening', 'sachet_ncd_register'],
+      activeId: 'sachet_ncd_active', inactiveId: 'sachet_ncd_inactive',
+      simplified: true,
+    },
+  }[type];
+
+  if (cfg.simplified) {
+    // NCD-only: Total + Search + Active/Inactive + Add (per 2026-05-28 user feedback)
+    const dom = el('div', {}, [
+      el('div', { class: 'total-bar' }, [
+        el('span', { class: 'num', textContent: cfg.counts.total }),
+        el('span', { class: 'lbl', textContent: 'Total' }),
+      ]),
+      el('input', { class: 'search-bar', placeholder: 'Search adults by name, UID, area…' }),
+      el('div', { class: 'card-grid' }, [
+        bucketCard('Active', cfg.counts.active, cfg.activeId, 'lifecycle'),
+        bucketCard('Inactive', cfg.counts.inactive, cfg.inactiveId, 'lifecycle'),
+      ]),
+      addButton(cfg.addBtn[0], cfg.addBtn[1]),
+    ]);
+    return {
+      dom,
+      actions: [
+        { kind: 'CHROME', name: 'Search bar', target: '— inline search across Active + Inactive adults' },
+        { kind: 'NAVIGATE', name: 'Tap "Active" card', target: cfg.activeId },
+        { kind: 'NAVIGATE', name: 'Tap "Inactive" card', target: cfg.inactiveId },
+        { kind: 'FORM', name: `Tap "${cfg.addBtn[0]}" button`, target: cfg.addBtn[1] },
+      ],
+    };
+  }
+
+  // Elaborate L1 for PW / CwLM / AG: Total + Visit Status + Sub-buckets + Active/Inactive + Add
+  const dom = el('div', {}, [
+    el('div', { class: 'total-bar' }, [
+      el('span', { class: 'num', textContent: cfg.counts.total }),
+      el('span', { class: 'lbl', textContent: 'Total' }),
+    ]),
+    el('div', { class: 'section-label', textContent: `Visit Status` }),
+    el('div', { class: 'status-row' }, [
+      statusChip('Scheduled', cfg.counts.vs.scheduled),
+      statusChip('Done', cfg.counts.vs.done),
+      statusChip('Due', cfg.counts.vs.due),
+    ]),
+    el('div', { class: 'section-label', textContent: `Sub-categories` }),
+    el('div', { class: 'card-grid' }, cfg.buckets.map(([name, id, count]) => bucketCard(name, count, id))),
+    el('div', { class: 'card-grid', style: 'margin-top: 10px' }, [
+      bucketCard('Active', cfg.counts.active, cfg.activeId, 'lifecycle'),
+      bucketCard('Inactive', cfg.counts.inactive, cfg.inactiveId, 'lifecycle'),
+    ]),
+    addButton(cfg.addBtn[0], cfg.addBtn[1]),
+  ]);
+
+  const actions = [
+    { kind: 'DISPLAY', name: 'Visit Status row · Scheduled / Done / Due', target: '— display only, not clickable' },
+    ...cfg.buckets.map(b => ({ kind: 'NAVIGATE', name: `Tap "${b[0]}" card`, target: b[1] })),
+    { kind: 'NAVIGATE', name: 'Tap "Active" card', target: cfg.activeId },
+    { kind: 'NAVIGATE', name: 'Tap "Inactive" card', target: cfg.inactiveId },
+    { kind: 'FORM', name: `Tap "${cfg.addBtn[0]}" button`, target: cfg.addBtn[1] },
+  ];
+  return { dom, actions };
+}
+
+function renderCwlmAgeCohort(nodeId) {
+  const ageKey = nodeId.replace('sachet_cwlm_', '');
+  const c = COUNTS.age_band_breakdown[ageKey];
+  const matching = CHILDREN.filter(child => child.ageBand === ageKey);
+  const filtered = inlineFilter ? matching.filter(child => child.vs === inlineFilter) : matching;
+
+  const dom = el('div', {}, [
+    el('div', { class: 'filter-row' }, [
+      el('span', { class: 'count', html: `<strong>${matching.length}</strong> children in this age band${inlineFilter ? ` · ${inlineFilter}` : ''}` }),
+      el('button', { class: 'filter-icon', innerHTML: '⌕ Village' }),
+    ]),
+    el('div', { class: 'status-row' }, [
+      statusChip('Normal', c.ns.normal, 'normal'),
+      statusChip('Mod UW', c.ns.moderate, 'moderate'),
+      statusChip('Sev UW', c.ns.severe, 'severe'),
+    ]),
+    el('div', { class: 'status-row', style: 'margin-top: 10px' }, [
+      statusChipFilter('Scheduled', c.vs.scheduled, 'scheduled'),
+      statusChipFilter('Done', c.vs.done, 'done'),
+      statusChipFilter('Due', c.vs.due, 'due'),
+    ]),
+    el('input', { class: 'search-bar', style: 'margin-top: 14px', placeholder: 'Search children by name, UID, village…' }),
+    filtered.length === 0
+      ? el('div', { class: 'empty-state', textContent: 'No children match this filter in the sample data.' })
+      : el('div', {}, filtered.map(child => childCard(child))),
+  ]);
+  return {
+    dom,
+    actions: [
+      { kind: 'CHROME', name: 'Village / Area filter funnel (top)', target: '— overlay filter' },
+      { kind: 'DISPLAY', name: 'Nutrition Status chips (Normal / Mod UW / Sev UW)', target: '— display only, not clickable' },
+      { kind: 'FILTER', name: 'Tap any Visit Status chip (Scheduled / Done / Due)', target: '— inline filter, refilters list below' },
+      { kind: 'CHROME', name: 'Search bar', target: '— inline text filter on the list' },
+      ...filtered.map(child => ({ kind: 'NAVIGATE', name: `Tap "${child.name}" card`, target: 'sachet_cwlm_profile' })),
+    ],
+  };
+}
+
+function renderPwTrimesterCohort(nodeId) {
+  const triKey = nodeId.replace('sachet_pw_', ''); // 'trimester_1'
+  const c = COUNTS.trimester_breakdown[triKey];
+  const list = PREGNANT_WOMEN.filter(p => p.trimester === triKey);
+  const filtered = inlineFilter ? list.filter(p => p.vs === inlineFilter) : list;
+  const dom = el('div', {}, [
+    el('input', { class: 'search-bar', placeholder: 'Search pregnant women by name, UID, village…' }),
+    el('div', { class: 'filter-row' }, [
+      el('span', { class: 'count', html: `<strong>${list.length}</strong> in ${NODES[nodeId].name}${inlineFilter ? ` · ${inlineFilter}` : ''}` }),
+      el('button', { class: 'filter-icon', innerHTML: '⌕ Village' }),
+    ]),
+    el('div', { class: 'section-label', textContent: 'Visit Status · tap to filter list inline' }),
+    el('div', { class: 'status-row' }, [
+      statusChipFilter('Scheduled', c.vs.scheduled, 'scheduled'),
+      statusChipFilter('Done', c.vs.done, 'done'),
+      statusChipFilter('Due', c.vs.due, 'due'),
+    ]),
+    filtered.length === 0
+      ? el('div', { class: 'empty-state', textContent: 'No pregnant women match this filter.' })
+      : el('div', {}, filtered.map(p => pwCard(p))),
+  ]);
+  return {
+    dom,
+    actions: [
+      { kind: 'FILTER', name: 'Tap any Visit Status chip', target: '— inline filter (no navigation)' },
+      ...filtered.map(p => ({ kind: 'NAVIGATE', name: `Tap "${p.name}" card`, target: 'sachet_pw_profile' })),
+      { kind: 'CHROME', name: 'Search bar · text filter', target: '— inline' },
+      { kind: 'CHROME', name: 'Village filter funnel', target: '— overlay' },
+    ],
+  };
+}
+
+function renderAgSchoolCohort(nodeId) {
+  const schoolKey = nodeId === 'sachet_ag_school_going' ? 'school_going' : 'non_school_going';
+  const list = ADOLESCENT_GIRLS.filter(g => g.school === schoolKey);
+  const dom = el('div', {}, [
+    el('input', { class: 'search-bar', placeholder: 'Search girls by name, UID, village…' }),
+    el('div', { class: 'filter-row' }, [
+      el('span', { class: 'count', html: `<strong>${list.length}</strong> girls · ${NODES[nodeId].name}` }),
+      el('button', { class: 'filter-icon', innerHTML: '⌕ Village' }),
+    ]),
+    list.length === 0
+      ? el('div', { class: 'empty-state', textContent: 'No girls in this cohort.' })
+      : el('div', {}, list.map(g => agCard(g))),
+  ]);
+  return {
+    dom,
+    actions: [
+      ...list.map(g => ({ kind: 'NAVIGATE', name: `Tap "${g.name}" card`, target: 'sachet_ag_profile' })),
+      { kind: 'CHROME', name: 'Search bar', target: '— inline text filter' },
+      { kind: 'CHROME', name: 'Village filter funnel', target: '— overlay' },
+    ],
+  };
+}
+
+function renderNcdRiskCohort(nodeId) {
+  const riskKey = nodeId.replace('sachet_ncd_', ''); // 'risk_low' etc.
+  const c = COUNTS.ncd_risk_breakdown[riskKey];
+  const list = ADULTS_NCD.filter(a => a.riskLevel === riskKey);
+  const filtered = inlineFilter ? list.filter(a => a.vs === inlineFilter) : list;
+  const dom = el('div', {}, [
+    el('input', { class: 'search-bar', placeholder: 'Search adults by name, UID, area…' }),
+    el('div', { class: 'filter-row' }, [
+      el('span', { class: 'count', html: `<strong>${list.length}</strong> adults · ${NODES[nodeId].name}${inlineFilter ? ` · ${inlineFilter}` : ''}` }),
+      el('button', { class: 'filter-icon', innerHTML: '⌕ Village' }),
+    ]),
+    el('div', { class: 'section-label', textContent: 'Visit Status · tap to filter list inline' }),
+    el('div', { class: 'status-row' }, [
+      statusChipFilter('Scheduled', c.vs.scheduled, 'scheduled'),
+      statusChipFilter('Done', c.vs.done, 'done'),
+      statusChipFilter('Due', c.vs.due, 'due'),
+    ]),
+    filtered.length === 0
+      ? el('div', { class: 'empty-state', textContent: 'No adults match this filter.' })
+      : el('div', {}, filtered.map(a => ncdCard(a))),
+  ]);
+  return {
+    dom,
+    actions: [
+      { kind: 'FILTER', name: 'Tap any Visit Status chip', target: '— inline filter (no navigation)' },
+      ...filtered.map(a => ({ kind: 'NAVIGATE', name: `Tap "${a.name}" card`, target: 'sachet_ncd_profile' })),
+      { kind: 'CHROME', name: 'Search bar · text filter', target: '— inline' },
+      { kind: 'CHROME', name: 'Village filter funnel', target: '— overlay' },
+    ],
+  };
+}
+
+function renderActiveInactiveCohort(nodeId) {
+  const isActive = nodeId.endsWith('_active');
+  const type = nodeId.startsWith('sachet_cwlm_') ? 'cwlm' : nodeId.startsWith('sachet_pw_') ? 'pw' : nodeId.startsWith('sachet_ncd_') ? 'ncd' : 'ag';
+  const profileId = `sachet_${type}_profile`;
+  let list = [];
+  let label = '';
+  if (type === 'cwlm') { list = CHILDREN.filter(c => c.active === isActive); label = 'children'; }
+  else if (type === 'pw') { list = PREGNANT_WOMEN.filter(p => p.active === isActive); label = 'pregnant women'; }
+  else if (type === 'ncd') { list = ADULTS_NCD.filter(a => a.active === isActive); label = 'adults (NCD)'; }
+  else { list = ADOLESCENT_GIRLS.filter(g => g.active === isActive); label = 'adolescent girls'; }
+
+  const cardFn = type === 'cwlm' ? childCard : type === 'pw' ? pwCard : type === 'ncd' ? ncdCard : agCard;
+
+  const dom = el('div', {}, [
+    el('input', { class: 'search-bar', placeholder: `Search ${label}…` }),
+    el('div', { class: 'filter-row' }, [
+      el('span', { class: 'count', html: `<strong>${list.length}</strong> · ${isActive ? 'Active' : 'Inactive'} cohort` }),
+      el('button', { class: 'filter-icon', innerHTML: '⌕ Village' }),
+    ]),
+    list.length === 0
+      ? el('div', { class: 'empty-state', textContent: 'No beneficiaries in this lifecycle state.' })
+      : el('div', {}, list.map(b => cardFn(b))),
+  ]);
+
+  return {
+    dom,
+    actions: [
+      ...list.map(b => ({ kind: 'NAVIGATE', name: `Tap "${b.name}" card`, target: profileId })),
+      { kind: 'CHROME', name: 'Search bar', target: '— inline text filter' },
+      { kind: 'CHROME', name: 'Village filter funnel', target: '— overlay' },
+    ],
+  };
+}
+
+function renderProfile(type) {
+  const cfg = {
+    cwlm: {
+      sample: CHILDREN[2], // Diya Mehra — Severe, dramatic example
+      formId: 'sachet_cwlm_monitoring',
+      editId: 'sachet_cwlm_register',
+      monitoring: SAMPLE_MONITORING_CHILD,
+      showGrowthChart: true,
+    },
+    pw: {
+      sample: PREGNANT_WOMEN[0],
+      formId: 'sachet_pw_monitoring',
+      editId: 'sachet_pw_register',
+      monitoring: SAMPLE_MONITORING_PW,
+      showGrowthChart: false,
+    },
+    ag: {
+      sample: ADOLESCENT_GIRLS[1],
+      formId: 'sachet_ag_monitoring',
+      editId: 'sachet_ag_register',
+      monitoring: SAMPLE_MONITORING_AG,
+      showGrowthChart: false,
+    },
+    ncd: {
+      sample: ADULTS_NCD[2], // Vijay Modi — High Risk, dramatic example
+      formId: 'sachet_ncd_followup',
+      editId: 'sachet_ncd_register',
+      monitoring: SAMPLE_MONITORING_NCD,
+      showGrowthChart: false,
+    },
+  }[type];
+
+  const s = cfg.sample;
+  const header = profileHeader(type, s);
+  const filtered = monthFilter
+    ? cfg.monitoring.filter(m => m.date.slice(3) === monthFilter)
+    : cfg.monitoring;
+  const entries = filtered.map(m => monitoringEntry(m, type, cfg.formId));
+
+  const filterBtn = el('button', {
+    class: 'filter-icon-mini' + (monthFilter ? ' active' : ''),
+    onclick: () => openMonthFilter(cfg.monitoring),
+    textContent: monthFilter ? `⌕ ${monthLabel(monthFilter)}` : '⌕ Month',
+  });
+  const sectionRow = el('div', { class: 'section-label with-action' }, [
+    el('span', { class: 'label-text', textContent: 'Monitoring history' }),
+    filterBtn,
+  ]);
+
+  const dom = el('div', {}, [
+    header,
+    cfg.showGrowthChart ? growthChartLink() : null,
+    sectionRow,
+    filtered.length === 0
+      ? el('div', { class: 'empty-state', textContent: monthFilter ? 'No monitoring entries for this month.' : 'No monitoring entries yet.' })
+      : el('div', {}, entries),
+    addButton('+ Add Monitoring', cfg.formId),
+  ]);
+
+  const actions = [
+    { kind: 'FORM', name: 'Tap "Edit" link in header', target: cfg.editId },
+    cfg.showGrowthChart && { kind: 'FORM', name: 'Tap Growth Chart link', target: 'sachet_cwlm_growth_chart' },
+    { kind: 'FILTER', name: 'Tap "⌕ Month" funnel next to "Monitoring history"', target: '— opens month picker overlay' },
+    ...filtered.map(m => ({ kind: 'FORM', name: `Tap per-row "Edit" on monitoring of ${m.date}`, target: cfg.formId })),
+    { kind: 'FORM', name: 'Tap "+ Add Monitoring" button', target: cfg.formId },
+  ].filter(Boolean);
+
+  return { dom, actions };
+}
+
+function renderUnknown() {
+  return { dom: el('div', { class: 'empty-state', textContent: 'No template for this node.' }), actions: [] };
+}
+
+// ---------- Helpers ----------
+function bucketCard(label, num, navId, extraClass = '') {
+  return el('div', { class: `bucket-card ${extraClass}`, 'data-nav': navId }, [
+    el('span', { class: 'num', textContent: num }),
+    el('span', { class: 'lbl', textContent: label }),
+  ]);
+}
+function statusChip(label, num, severity = '') {
+  return el('div', { class: `status-chip ${severity}` }, [
+    el('span', { class: 'num', textContent: num }),
+    el('span', { class: 'lbl', textContent: label }),
+  ]);
+}
+function statusChipClickable(label, num, navId, context) {
+  return el('div', { class: 'status-chip clickable', 'data-nav': navId, 'data-context': context }, [
+    el('span', { class: 'num', textContent: num }),
+    el('span', { class: 'lbl', textContent: label }),
+  ]);
+}
+function statusChipFilter(label, num, filterKey) {
+  const isActive = inlineFilter === filterKey;
+  return el('div', { class: `status-chip clickable ${isActive ? 'filter-active' : ''}`, 'data-filter': filterKey }, [
+    el('span', { class: 'num', textContent: num }),
+    el('span', { class: 'lbl', textContent: label }),
+  ]);
+}
+function addButton(label, formId) {
+  return el('button', { class: 'add-btn', 'data-form': formId }, [
+    el('span', { class: 'plus', textContent: '+' }),
+    el('span', { textContent: label.replace(/^\+\s*/, '') }),
+  ]);
+}
+function childCard(c) {
+  return el('div', { class: `beneficiary-card ${c.nutrition}`, 'data-nav': 'sachet_cwlm_profile' }, [
+    el('span', { class: 'name', textContent: c.name }),
+    el('div', { class: 'meta', html: `UID: ${c.uid} · ${c.gender} · DOB ${c.dob}` }),
+    el('div', { class: 'meta meta-row', html: `Father: ${c.father} · Village: ${c.village}${c.vs !== 'done' ? ` · Visit ${c.nextVisit}` : ''}` }),
+  ]);
+}
+function pwCard(p) {
+  return el('div', { class: `beneficiary-card ${p.highRisk ? 'high-risk' : ''}`, 'data-nav': 'sachet_pw_profile' }, [
+    el('span', { class: 'name', html: `${p.name}${p.highRisk ? '<span class="risk-flag">High Risk</span>' : ''}` }),
+    el('div', { class: 'meta', html: `UID: ${p.uid} · Age ${p.age} · ${p.village}` }),
+    el('div', { class: 'meta meta-row', html: `Husband: ${p.husband} · Reg: ${p.regDate} · EDD: ${p.edd}` }),
+  ]);
+}
+function agCard(g) {
+  return el('div', { class: 'beneficiary-card', 'data-nav': 'sachet_ag_profile' }, [
+    el('span', { class: 'name', textContent: g.name }),
+    el('div', { class: 'meta', html: `UID: ${g.uid} · Age ${g.age} · DOB ${g.dob}` }),
+    el('div', { class: 'meta meta-row', html: `Father: ${g.father} · Village: ${g.village}` }),
+  ]);
+}
+function ncdCard(a) {
+  const riskClass = a.riskLevel === 'risk_high' ? 'severe' : a.riskLevel === 'risk_medium' ? 'moderate' : 'normal';
+  const riskLabel = a.riskLevel === 'risk_high' ? 'High Risk' : a.riskLevel === 'risk_medium' ? 'Medium Risk' : 'Low Risk';
+  return el('div', { class: `beneficiary-card ${riskClass}`, 'data-nav': 'sachet_ncd_profile' }, [
+    el('span', { class: 'name', html: `${a.name}${a.riskLevel === 'risk_high' ? '<span class="risk-flag">High Risk</span>' : ''}` }),
+    el('div', { class: 'meta', html: `UID: ${a.uid} · ${a.gender} · Age ${a.age}` }),
+    el('div', { class: 'meta meta-row', html: `Area: ${a.village} · BP: ${a.bp} · Sugar: ${a.sugar} · BMI: ${a.bmi}` }),
+  ]);
+}
+function profileHeader(type, s) {
+  let info;
+  if (type === 'cwlm') {
+    info = [
+      ['UID', s.uid], ['Father', s.father], ['Gender', s.gender],
+      ['DOB', s.dob], ['Area', s.village], ['Status', titleCase(s.nutrition.replace('moderate', 'moderately underweight').replace('severe', 'severely underweight'))],
+    ];
+  } else if (type === 'pw') {
+    info = [
+      ['UID', s.uid], ['Husband', s.husband], ['Age', s.age + ' yrs'],
+      ['Area', s.village], ['EDD', s.edd], ['Preg. Month', s.preg_month + ' / 9'],
+    ];
+  } else if (type === 'ncd') {
+    info = [
+      ['UID', s.uid], ['Gender', s.gender], ['Age', s.age + ' yrs'],
+      ['Area', s.village], ['Risk', s.riskLevel === 'risk_high' ? 'High' : s.riskLevel === 'risk_medium' ? 'Medium' : 'Low'],
+      ['Last BP', s.bp],
+    ];
+  } else {
+    info = [
+      ['UID', s.uid], ['Father', s.father], ['DOB', s.dob],
+      ['Age', s.age + ' yrs'], ['Area', s.village], ['School', s.school === 'school_going' ? 'Going' : 'Not Going'],
+    ];
+  }
+  return el('div', { class: 'profile-header' }, [
+    el('a', { class: 'edit-link', 'data-form': NODES[`sachet_${type}_register`] ? `sachet_${type}_register` : '' }, ['Edit']),
+    el('span', { class: 'name', html: `${s.name}${type === 'pw' && s.highRisk ? '<span class="high-risk-banner">High Risk</span>' : ''}${type === 'ncd' && s.riskLevel === 'risk_high' ? '<span class="high-risk-banner">High Risk</span>' : ''}` }),
+    el('dl', {}, info.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])),
+  ]);
+}
+function growthChartLink() {
+  return el('div', { class: 'growth-chart-link', 'data-form': 'sachet_cwlm_growth_chart' }, [
+    el('span', { class: 'label', textContent: 'Growth Chart' }),
+    el('span', { class: 'arrow', textContent: '→' }),
+  ]);
+}
+function monitoringEntry(m, type, formId) {
+  let stats;
+  if (type === 'cwlm') stats = `Wt <strong>${m.weight}</strong> · Ht <strong>${m.height}</strong> · ${m.status}`;
+  else if (type === 'pw') stats = `Wt <strong>${m.weight}</strong> · Hb <strong>${m.hb}</strong> · BP ${m.bp} · ${m.status}`;
+  else if (type === 'ncd') stats = `BP <strong>${m.bp}</strong> · Sugar <strong>${m.sugar}</strong> · BMI ${m.bmi} · Meds: ${m.meds}<br>${m.status}`;
+  else stats = `Wt <strong>${m.weight}</strong> · Ht ${m.height} · Hb <strong>${m.hb}</strong> · BMI ${m.bmi} · ${m.status}`;
+  return el('div', { class: 'monitoring-entry' }, [
+    el('div', { class: 'data' }, [
+      el('div', { class: 'date', textContent: m.date }),
+      el('div', { class: 'stats', html: stats }),
+    ]),
+    el('span', { class: 'edit-link', 'data-form': formId, textContent: 'Edit' }),
+  ]);
+}
+function titleCase(s) { return s.replace(/\b\w/g, c => c.toUpperCase()); }
+
+// ---------- Inspector ----------
+function renderActions(actions) {
+  $actions.innerHTML = '';
+  if (!actions.length) {
+    $actions.appendChild(el('li', { textContent: 'No interactive elements on this screen.' }));
+    return;
+  }
+  actions.forEach(a => {
+    const li = el('li', {}, [
+      el('div', { class: 'action-kind', textContent: a.kind }),
+      el('div', { class: 'action-name', textContent: a.name }),
+      el('div', { class: 'action-detail' }, [
+        el('span', { class: 'action-arrow', textContent: '→' }),
+        el('span', { class: 'action-target', textContent: a.target }),
+      ]),
+    ]);
+    $actions.appendChild(li);
+  });
+}
+
+function renderMeta(nodeId) {
+  const n = NODES[nodeId];
+  $meta.innerHTML = '';
+  const rows = [
+    ['_id', nodeId],
+    ['type', n.type],
+  ];
+  if (n.formId) rows.push(['formId', n.formId]);
+  if (n.parent) rows.push(['parent', n.parent]);
+  rows.forEach(([k, v]) => {
+    $meta.appendChild(el('dt', { textContent: k }));
+    $meta.appendChild(el('dd', { textContent: v }));
+  });
+}
+
+function renderBreadcrumb() {
+  $crumbs.innerHTML = '';
+  // Trace from history + current
+  const path = [...history.map(h => h.node), currentNode];
+  path.forEach((nid, i) => {
+    const n = NODES[nid];
+    if (!n) return;
+    const li = el('li', { 'data-nav': nid }, [n.name]);
+    if (i === path.length - 1) li.classList.add('current');
+    $crumbs.appendChild(li);
+  });
+}
+
+// ---------- Init ----------
+render();
+</script>
+
+</body>
+</html>

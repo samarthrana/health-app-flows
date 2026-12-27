@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow">
+<title>Health app · Navigation flow previews</title>
+<style>
+  :root {
+    --bg: #f4f6f5;
+    --surface: #ffffff;
+    --ink: #13312e;
+    --muted: #5e736f;
+    --line: #e2e8e6;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1614;
+      --surface: #16211f;
+      --ink: #eaf2ef;
+      --muted: #93a8a3;
+      --line: #24332f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: clamp(40px, 8vw, 88px) clamp(20px, 5vw, 32px) 64px;
+  }
+
+  /* ---------- header ---------- */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 18px;
+  }
+  h1 {
+    font-size: clamp(30px, 6vw, 46px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+  }
+  .lead {
+    font-size: clamp(15px, 2.4vw, 17px);
+    color: var(--muted);
+    max-width: 46ch;
+    margin: 0 0 48px;
+  }
+
+  /* ---------- flow spine ---------- */
+  .flow { position: relative; }
+  .flow::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(#0f766e, #b45309 52%, #be185d);
+    transform-origin: top center;
+  }
+
+  .station {
+    position: relative;
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 20px;
+    padding: 0 0 22px 0;
+    text-decoration: none;
+    color: inherit;
+  }
+  .station:last-child { padding-bottom: 0; }
+
+  .node {
+    position: absolute;
+    left: 9px;
+    top: 24px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--c);
+    box-shadow: 0 0 0 5px var(--surface);
+    transition: background .18s ease, transform .18s ease;
+  }
+
+  .card {
+    grid-column: 2;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--c);
+    font-weight: 600;
+  }
+  .name {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: -2px 0 0;
+  }
+  .desc {
+    font-size: 14.5px;
+    color: var(--muted);
+    margin: 0;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .path {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--c);
+    white-space: nowrap;
+  }
+  .arrow { transition: transform .18s ease; }
+
+  /* hover / focus */
+  .station:hover .card,
+  .station:focus-visible .card {
+    border-color: var(--c);
+    box-shadow: 0 10px 30px -18px var(--c);
+    transform: translateY(-2px);
+  }
+  .station:hover .node { background: var(--c); transform: scale(1.12); }
+  .station:hover .arrow { transform: translateX(4px); }
+  .station:focus-visible {
+    outline: none;
+  }
+  .station:focus-visible .card {
+    outline: 2px solid var(--c);
+    outline-offset: 3px;
+  }
+
+  /* ---------- footer ---------- */
+  footer {
+    margin-top: 52px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  footer a { color: var(--muted); text-underline-offset: 3px; }
+
+  /* ---------- motion ---------- */
+  .station { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .flow::before { animation: grow .9s cubic-bezier(.22,.61,.36,1) both; }
+    .station { animation: rise .55s cubic-bezier(.22,.61,.36,1) both; }
+    .station:nth-child(2) { animation-delay: .10s; }
+    .station:nth-child(3) { animation-delay: .22s; }
+    .station:nth-child(4) { animation-delay: .34s; }
+    @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="eyebrow">Health app · public-health non-profit</p>
+    <h1>Content Navigation Previews</h1>
+    <p class="lead">Three interactive mobile-form journeys. Open a module to walk through its screens.</p>
+
+    <nav class="flow" aria-label="Module previews">
+
+      <a class="station" style="--c:#0f766e" href="flows/dcc_flow_preview.html">
+        <span class="node" aria-hidden="true"></span>
+        <span class="card">
+          <span class="tag">Child health</span>
+          <span class="name">DCC</span>
+          <span class="desc">Child health monitoring — nutrition tracking, developmental milestones, and enrollment forms.</span>
+          <span class="meta">
+            <span class="path">flows/dcc_flow_preview.html</span>
+            <span class="go">Open preview <span class="arrow" aria-hidden="true">→</span></span>
+          </span>
+        </span>
+      </a>
+
+      <a class="station" style="--c:#b45309" href="flows/sachet_flow_preview.html">
+        <span class="node" aria-hidden="true"></span>
+        <span class="card">
+          <span class="tag">Program module</span>
+          <span class="name">SACHET</span>
+          <span class="desc">Interactive navigation flow for the SACHET program module.</span>
+          <span class="meta">
+            <span class="path">flows/sachet_flow_preview.html</span>
+            <span class="go">Open preview <span class="arrow" aria-hidden="true">→</span></span>
+          </span>
+        </span>
+      </a>
+
+      <a class="station" style="--c:#be185d" href="flows/sneha_flow_preview.html">
+        <span class="node" aria-hidden="true"></span>
+        <span class="card">
+          <span class="tag">Maternal &amp; child</span>
+          <span class="name">SNEHA</span>
+          <span class="desc">Screening flow across children, pregnant women, and adolescent girls, over multiple levels.</span>
+          <span class="meta">
+            <span class="path">flows/sneha_flow_preview.html</span>
+            <span class="go">Open preview <span class="arrow" aria-hidden="true">→</span></span>
+          </span>
+        </span>
+      </a>
+
+    </nav>
+
+    <footer>Part of <a href="https://samarthrana.github.io/">Samarth Rana's portfolio</a></footer>
+  </main>
+</body>
+</html>

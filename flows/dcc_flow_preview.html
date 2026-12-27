@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DCC Navigation Preview · Health app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Geist:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --bg-deep: #F2EDE3;
+    --surface: #FFFFFF;
+    --ink: #1A1614;
+    --ink-soft: #3D3631;
+    --ink-muted: #847B72;
+    --hairline: #E7E1D5;
+    --accent: #C2502B;
+    --accent-deep: #9A3E20;
+    --accent-soft: #F5E5DC;
+    --status-normal: #5E7A4F;
+    --status-normal-bg: #ECF1E5;
+    --status-moderate: #B8893C;
+    --status-moderate-bg: #F5E9CF;
+    --status-severe: #A4392B;
+    --status-severe-bg: #F2D8D2;
+
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Geist', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Menlo', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100vh; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink);
+    font-feature-settings: 'ss01', 'cv11';
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* ===== Top bar ===== */
+  .page-header {
+    padding: 28px 56px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--bg);
+  }
+  .brand { display: flex; align-items: baseline; gap: 14px; }
+  .brand-mark {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 26px;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+  .program-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+  }
+
+  /* ===== Stage ===== */
+  .stage {
+    display: grid;
+    grid-template-columns: 220px 1fr 340px;
+    gap: 40px;
+    padding: 48px 56px;
+    max-width: 1500px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  /* ===== Breadcrumb rail ===== */
+  .panel-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .breadcrumb-list { list-style: none; }
+  .breadcrumb-list li {
+    padding: 10px 0 10px 16px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    position: relative;
+    cursor: pointer;
+    transition: color 0.15s;
+    line-height: 1.3;
+  }
+  .breadcrumb-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 16px;
+    width: 6px;
+    height: 1px;
+    background: var(--ink-muted);
+  }
+  .breadcrumb-list li:hover { color: var(--accent); }
+  .breadcrumb-list li.current {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .breadcrumb-list li.current::before {
+    background: var(--accent);
+    height: 2px;
+    width: 8px;
+  }
+  .hint {
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-style: italic;
+    text-align: center;
+    font-family: var(--font-display);
+  }
+
+  /* ===== Phone ===== */
+  .phone-wrap { display: flex; flex-direction: column; align-items: center; }
+  .phone {
+    width: 340px;
+    height: 700px;
+    background: linear-gradient(160deg, #2A2521 0%, #1C1816 100%);
+    border-radius: 42px;
+    padding: 13px;
+    box-shadow:
+      0 40px 80px -20px rgba(28, 22, 20, 0.30),
+      0 8px 16px -4px rgba(28, 22, 20, 0.08),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    position: relative;
+  }
+  .phone::after {
+    content: '';
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 24px;
+    background: #0F0D0C;
+    border-radius: 14px;
+    z-index: 5;
+  }
+  .phone-screen {
+    background: var(--surface);
+    height: 100%;
+    border-radius: 30px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .phone-screen::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(194, 80, 43, 0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .app-bar {
+    padding: 56px 14px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface);
+    position: relative;
+    z-index: 1;
+  }
+  .back-btn {
+    background: none;
+    border: 1px solid var(--hairline);
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .back-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .back-btn:disabled { opacity: 0.25; cursor: default; }
+  .screen-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 16px;
+    flex: 1;
+    text-align: center;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .menu-spacer { width: 30px; }
+
+  .screen-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    position: relative;
+    z-index: 1;
+    animation: slideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .screen-content::-webkit-scrollbar { width: 4px; }
+  .screen-content::-webkit-scrollbar-thumb {
+    background: var(--hairline);
+    border-radius: 2px;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ===== Screen elements ===== */
+  .total-bar {
+    background: linear-gradient(135deg, var(--accent-soft) 0%, #FAEFE7 100%);
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border: 1px solid rgba(194, 80, 43, 0.10);
+  }
+  .total-bar .num {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 26px;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .total-bar .lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .section-label.note { color: var(--accent); border-bottom-color: var(--accent-soft); font-style: italic; font-family: var(--font-display); font-size: 11px; text-transform: none; letter-spacing: 0; }
+
+  .status-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .status-chip {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    padding: 10px 6px;
+    border-radius: 8px;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .status-chip .num {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    display: block;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .status-chip .lbl {
+    font-size: 9px;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+    display: block;
+    font-weight: 500;
+  }
+  .status-chip.clickable { cursor: pointer; }
+  .status-chip.clickable:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateY(-1px);
+  }
+  .status-chip.clickable:hover .num { color: var(--accent); }
+  .status-chip.normal { background: var(--status-normal-bg); border-color: rgba(94, 122, 79, 0.15); }
+  .status-chip.normal .num { color: var(--status-normal); }
+  .status-chip.moderate { background: var(--status-moderate-bg); border-color: rgba(184, 137, 60, 0.15); }
+  .status-chip.moderate .num { color: var(--status-moderate); }
+  .status-chip.severe { background: var(--status-severe-bg); border-color: rgba(164, 57, 43, 0.15); }
+  .status-chip.severe .num { color: var(--status-severe); }
+  .status-chip.filter-active {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .status-chip.filter-active .num,
+  .status-chip.filter-active .lbl { color: white; }
+
+  .chip-tag {
+    display: inline-block;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+  .chip-tag.display { background: var(--bg-deep); color: var(--ink-muted); }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .card-grid.single { grid-template-columns: 1fr; }
+  .bucket-card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    padding: 18px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+  }
+  .bucket-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -8px rgba(28, 22, 20, 0.12);
+  }
+  .bucket-card .num {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+    display: block;
+    letter-spacing: -0.02em;
+  }
+  .bucket-card .lbl {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    display: block;
+    line-height: 1.3;
+  }
+  .bucket-card.lifecycle {
+    background: var(--bg);
+    border-style: dashed;
+  }
+  .bucket-card.lifecycle:hover {
+    background: var(--surface);
+    border-style: solid;
+  }
+  .bucket-card.standalone-form {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-left: 3px solid var(--accent);
+    padding: 16px 14px;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  .bucket-card.standalone-form:hover {
+    border-color: var(--accent);
+    border-left-color: var(--accent-deep);
+    background: var(--accent-soft);
+  }
+  .bucket-card.standalone-form .standalone-badge {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: var(--ink);
+    color: white;
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: 0.14em;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .bucket-card.standalone-form .lbl-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    display: block;
+    color: var(--ink);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .bucket-card.standalone-form .lbl-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+    display: block;
+    margin-top: 4px;
+    font-style: italic;
+    font-family: var(--font-display);
+  }
+
+  .add-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 16px;
+    letter-spacing: 0.01em;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px -4px rgba(194, 80, 43, 0.35);
+  }
+  .add-btn:hover {
+    background: var(--accent-deep);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -4px rgba(194, 80, 43, 0.45);
+  }
+  .add-btn .plus { font-weight: 300; font-size: 18px; line-height: 1; }
+
+  .beneficiary-card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-left: 4px solid var(--ink-muted);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .beneficiary-card:hover {
+    background: var(--bg);
+    transform: translateX(2px);
+    border-left-width: 6px;
+  }
+  .beneficiary-card.normal { border-left-color: var(--status-normal); }
+  .beneficiary-card.moderate { border-left-color: var(--status-moderate); }
+  .beneficiary-card.severe { border-left-color: var(--status-severe); }
+  .beneficiary-card.high-risk {
+    border: 2px solid var(--status-severe);
+    border-left-width: 4px;
+    border-left-color: var(--status-severe);
+  }
+  .beneficiary-card .name {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 4px;
+    color: var(--ink);
+  }
+  .beneficiary-card .meta { color: var(--ink-muted); font-size: 11px; }
+  .beneficiary-card .meta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
+  .beneficiary-card .risk-flag {
+    display: inline-block;
+    background: var(--status-severe);
+    color: white;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-left: 6px;
+  }
+
+  .search-bar {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    padding: 10px 36px 10px 14px;
+    font-size: 13px;
+    width: 100%;
+    margin-bottom: 10px;
+    font-family: var(--font-body);
+    color: var(--ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23847b72' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+  .search-bar:focus { outline: none; border-color: var(--accent); background-color: var(--surface); }
+
+  .filter-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .filter-row .count {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .filter-row .count strong {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .filter-icon {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+    display: flex; align-items: center; gap: 4px;
+    transition: all 0.15s;
+  }
+  .filter-icon:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ===== Profile ===== */
+  .profile-header {
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%);
+    position: relative;
+  }
+  .profile-header .name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    display: block;
+    margin-bottom: 8px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .profile-header .high-risk-banner {
+    background: var(--status-severe);
+    color: white;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .profile-header dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 14px;
+    font-size: 12px;
+  }
+  .profile-header dt {
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    align-self: center;
+  }
+  .profile-header dd { color: var(--ink); font-weight: 500; }
+  .profile-header .edit-link {
+    color: var(--accent);
+    font-size: 11px;
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--surface);
+    border: 1px solid var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .profile-header .edit-link:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .growth-chart-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border: 1px dashed var(--hairline);
+    border-radius: 10px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--bg);
+  }
+  .growth-chart-link:hover {
+    border-color: var(--accent);
+    border-style: solid;
+    background: var(--surface);
+  }
+  .growth-chart-link .label {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .growth-chart-link .arrow {
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  .monitoring-entry {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.15s;
+  }
+  .monitoring-entry:hover { background: var(--bg); border-color: var(--accent-soft); }
+  .monitoring-entry .data { flex: 1; line-height: 1.55; }
+  .monitoring-entry .data .date {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+  .monitoring-entry .data .stats { color: var(--ink); }
+  .monitoring-entry .data .stats strong { font-weight: 600; }
+  .monitoring-entry .edit-link {
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background 0.15s;
+  }
+  .monitoring-entry .edit-link:hover { background: var(--accent-soft); }
+
+  .empty-state {
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-style: italic;
+    font-family: var(--font-display);
+    font-size: 13px;
+  }
+
+  .section-label.with-action {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .section-label.with-action .label-text {
+    font-family: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    font-size: inherit;
+  }
+  .filter-icon-mini {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: var(--ink-muted);
+    font-size: 10px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s;
+    text-transform: none;
+  }
+  .filter-icon-mini:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .filter-icon-mini.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .month-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 4px 0 24px;
+  }
+  .month-option {
+    padding: 10px 14px;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: var(--font-body);
+    background: var(--surface);
+    text-align: left;
+    transition: all 0.15s;
+    width: 100%;
+    color: var(--ink);
+  }
+  .month-option:hover {
+    border-color: var(--accent);
+    background: var(--bg);
+  }
+  .month-option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ===== Modal ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 22, 20, 0.45);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeIn 0.2s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--surface);
+    padding: 40px 36px 32px;
+    border-radius: 16px;
+    max-width: 440px;
+    text-align: center;
+    box-shadow: 0 30px 80px -10px rgba(28, 22, 20, 0.35);
+    animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal .modal-icon {
+    width: 56px; height: 56px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+  }
+  .modal h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 22px;
+    margin-bottom: 10px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  .modal .modal-formid {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--bg);
+    padding: 6px 12px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 18px;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+  .modal p {
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 6px;
+  }
+  .modal .modal-note {
+    font-style: italic;
+    margin-top: 8px;
+    margin-bottom: 24px;
+    font-family: var(--font-display);
+  }
+  .modal button {
+    background: var(--ink);
+    color: white;
+    border: none;
+    padding: 10px 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition: background 0.15s;
+  }
+  .modal button:hover { background: var(--accent); }
+
+  /* ===== Inspector ===== */
+  .inspector-panel {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+  }
+  .inspector-panel hr {
+    border: none;
+    border-top: 1px dashed var(--hairline);
+    margin: 24px 0;
+  }
+  .action-list { list-style: none; font-size: 13px; }
+  .action-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hairline);
+    line-height: 1.5;
+  }
+  .action-list li:last-child { border-bottom: none; }
+  .action-list .action-name {
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .action-list .action-detail {
+    font-size: 11px;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .action-list .action-arrow { color: var(--accent); font-weight: 600; }
+  .action-list .action-target {
+    font-family: var(--font-mono);
+    color: var(--ink-soft);
+    background: var(--bg);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+  .action-list .action-kind {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 2px;
+    font-weight: 500;
+  }
+  .node-meta { font-size: 11px; }
+  .node-meta dt {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    margin-top: 10px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+  .node-meta dt:first-child { margin-top: 0; }
+  .node-meta dd {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    word-break: break-all;
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 1200px) {
+    .stage { grid-template-columns: 1fr 340px; }
+    .breadcrumb-rail { display: none; }
+  }
+  @media (max-width: 900px) {
+    .stage { grid-template-columns: 1fr; gap: 32px; padding: 24px; }
+    .inspector-panel { position: static; }
+    .page-header { padding: 20px 24px; flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="brand">
+    <span class="brand-mark">Health app</span>
+    <span class="brand-sub">Navigation preview</span>
+  </div>
+  <div class="program-label">DCC · English</div>
+</header>
+
+<main class="stage">
+
+  <aside class="breadcrumb-rail">
+    <div class="panel-label">You are here</div>
+    <ol class="breadcrumb-list" id="breadcrumbList"></ol>
+    <p class="hint">Tap any card or button on the phone to walk through the flow.</p>
+  </aside>
+
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-screen">
+        <header class="app-bar">
+          <button class="back-btn" id="backBtn" aria-label="Back">←</button>
+          <h2 class="screen-title" id="screenTitle">DCC Home</h2>
+          <div class="menu-spacer"></div>
+        </header>
+        <main class="screen-content" id="screenContent"></main>
+      </div>
+    </div>
+  </div>
+
+  <aside class="inspector-panel">
+    <div class="panel-label">On this screen</div>
+    <ul class="action-list" id="actionList"></ul>
+    <hr/>
+    <div class="panel-label">Node metadata</div>
+    <dl class="node-meta" id="nodeMeta"></dl>
+  </aside>
+
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+// ============================================================
+//  DCC Navigation Preview
+//  Renders all 47 nodes from dcc_content_navigation.json
+//  as a clickable mock mobile app.
+// ============================================================
+
+// ---------- Node registry ----------
+const NODES = {
+  dcc_home: { type: 'folder', name: 'DCC Home', parent: null },
+
+  dcc_child_enrollment: { type: 'form', name: 'Child Enrollment', formId: 'FORM_DCC_ENROLLMENT', formLabel: 'Child Enrollment / Basic Info (one-time per child)', parent: 'dcc_home' },
+
+  dcc_nutrition: { type: 'indicator', name: 'Nutrition Monitoring', parent: 'dcc_home' },
+  dcc_milestone: { type: 'indicator', name: 'Developmental Milestones', parent: 'dcc_home' },
+
+  dcc_nutrition_age_0_2: { type: 'indicator', name: '0 to 2 years', parent: 'dcc_nutrition' },
+  dcc_nutrition_age_2_3: { type: 'indicator', name: '2 to 3 years', parent: 'dcc_nutrition' },
+  dcc_nutrition_age_3_4: { type: 'indicator', name: '3 to 4 years', parent: 'dcc_nutrition' },
+  dcc_nutrition_age_4_5: { type: 'indicator', name: '4 to 5 years', parent: 'dcc_nutrition' },
+  dcc_nutrition_age_5_6: { type: 'indicator', name: '5 to 6 years', parent: 'dcc_nutrition' },
+
+  dcc_milestone_age_2_3: { type: 'indicator', name: '2 to 3 years', parent: 'dcc_milestone' },
+  dcc_milestone_age_3_4: { type: 'indicator', name: '3 to 4 years', parent: 'dcc_milestone' },
+  dcc_milestone_age_4_5: { type: 'indicator', name: '4 to 5 years', parent: 'dcc_milestone' },
+  dcc_milestone_age_5_6: { type: 'indicator', name: '5 to 6 years', parent: 'dcc_milestone' },
+
+  dcc_nutrition_age_0_2_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'dcc_nutrition_age_0_2' },
+  dcc_nutrition_age_0_2_vs_done:      { type: 'indicator', name: 'Done', parent: 'dcc_nutrition_age_0_2' },
+  dcc_nutrition_age_0_2_vs_due:       { type: 'indicator', name: 'Due', parent: 'dcc_nutrition_age_0_2' },
+  dcc_nutrition_age_2_3_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'dcc_nutrition_age_2_3' },
+  dcc_nutrition_age_2_3_vs_done:      { type: 'indicator', name: 'Done', parent: 'dcc_nutrition_age_2_3' },
+  dcc_nutrition_age_2_3_vs_due:       { type: 'indicator', name: 'Due', parent: 'dcc_nutrition_age_2_3' },
+  dcc_nutrition_age_3_4_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'dcc_nutrition_age_3_4' },
+  dcc_nutrition_age_3_4_vs_done:      { type: 'indicator', name: 'Done', parent: 'dcc_nutrition_age_3_4' },
+  dcc_nutrition_age_3_4_vs_due:       { type: 'indicator', name: 'Due', parent: 'dcc_nutrition_age_3_4' },
+  dcc_nutrition_age_4_5_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'dcc_nutrition_age_4_5' },
+  dcc_nutrition_age_4_5_vs_done:      { type: 'indicator', name: 'Done', parent: 'dcc_nutrition_age_4_5' },
+  dcc_nutrition_age_4_5_vs_due:       { type: 'indicator', name: 'Due', parent: 'dcc_nutrition_age_4_5' },
+  dcc_nutrition_age_5_6_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'dcc_nutrition_age_5_6' },
+  dcc_nutrition_age_5_6_vs_done:      { type: 'indicator', name: 'Done', parent: 'dcc_nutrition_age_5_6' },
+  dcc_nutrition_age_5_6_vs_due:       { type: 'indicator', name: 'Due', parent: 'dcc_nutrition_age_5_6' },
+
+  dcc_milestone_age_2_3_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'dcc_milestone_age_2_3' },
+  dcc_milestone_age_2_3_vs_done:      { type: 'indicator', name: 'Done', parent: 'dcc_milestone_age_2_3' },
+  dcc_milestone_age_2_3_vs_due:       { type: 'indicator', name: 'Due', parent: 'dcc_milestone_age_2_3' },
+  dcc_milestone_age_3_4_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'dcc_milestone_age_3_4' },
+  dcc_milestone_age_3_4_vs_done:      { type: 'indicator', name: 'Done', parent: 'dcc_milestone_age_3_4' },
+  dcc_milestone_age_3_4_vs_due:       { type: 'indicator', name: 'Due', parent: 'dcc_milestone_age_3_4' },
+  dcc_milestone_age_4_5_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'dcc_milestone_age_4_5' },
+  dcc_milestone_age_4_5_vs_done:      { type: 'indicator', name: 'Done', parent: 'dcc_milestone_age_4_5' },
+  dcc_milestone_age_4_5_vs_due:       { type: 'indicator', name: 'Due', parent: 'dcc_milestone_age_4_5' },
+  dcc_milestone_age_5_6_vs_scheduled: { type: 'indicator', name: 'Scheduled', parent: 'dcc_milestone_age_5_6' },
+  dcc_milestone_age_5_6_vs_done:      { type: 'indicator', name: 'Done', parent: 'dcc_milestone_age_5_6' },
+  dcc_milestone_age_5_6_vs_due:       { type: 'indicator', name: 'Due', parent: 'dcc_milestone_age_5_6' },
+
+  dcc_child_profile:      { type: 'page', name: 'Child Profile' },
+  dcc_child_growth_chart: { type: 'form', name: 'Growth Chart', formId: 'FORM_DCC_NUTRITION_MON · graph', formLabel: 'Growth Chart (WHO Z-scores)' },
+  dcc_nutrition_form:     { type: 'form', name: '+ Add Nutrition Monitoring', formId: 'FORM_DCC_NUTRITION_MON', formLabel: 'Monthly Nutrition Monitoring (Weight, Height, MUAC, Z-scores)' },
+  dcc_milestone_form_2_3: { type: 'form', name: '+ Milestone Assessment (2-3 yrs)', formId: 'FORM_DCC_MILESTONE_2_3', formLabel: 'Developmental Milestones (2-3 yrs): Language · Social-Emotional · Cognitive · Motor' },
+  dcc_milestone_form_3_4: { type: 'form', name: '+ Milestone Assessment (3-4 yrs)', formId: 'FORM_DCC_MILESTONE_3_4', formLabel: 'Developmental Milestones (3-4 yrs): Language · Social-Emotional · Cognitive · Motor' },
+  dcc_milestone_form_4_5: { type: 'form', name: '+ Milestone Assessment (4-5 yrs)', formId: 'FORM_DCC_MILESTONE_4_5', formLabel: 'Developmental Milestones (4-5 yrs): Language · Social-Emotional · Cognitive · Motor' },
+  dcc_milestone_form_5_6: { type: 'form', name: '+ Milestone Assessment (5-6 yrs)', formId: 'FORM_DCC_MILESTONE_5_6', formLabel: 'Developmental Milestones (5-6 yrs): Language · Social-Emotional · Cognitive · Motor' },
+};
+
+// ---------- Mock counts ----------
+const COUNTS = {
+  total: 240,
+  nutrition: {
+    total: 240,
+    age_0_2: 60, age_2_3: 50, age_3_4: 50, age_4_5: 45, age_5_6: 35,
+  },
+  milestone: {
+    total: 180,
+    age_2_3: 50, age_3_4: 50, age_4_5: 45, age_5_6: 35,
+  },
+  nutrition_age_breakdown: {
+    age_0_2: { total: 60, vs: { scheduled: 40, done: 15, due: 5 } },
+    age_2_3: { total: 50, vs: { scheduled: 30, done: 15, due: 5 } },
+    age_3_4: { total: 50, vs: { scheduled: 35, done: 10, due: 5 } },
+    age_4_5: { total: 45, vs: { scheduled: 30, done: 12, due: 3 } },
+    age_5_6: { total: 35, vs: { scheduled: 22, done: 10, due: 3 } },
+  },
+  milestone_age_breakdown: {
+    age_2_3: { total: 50, vs: { scheduled: 20, done: 25, due: 5 } },
+    age_3_4: { total: 50, vs: { scheduled: 22, done: 23, due: 5 } },
+    age_4_5: { total: 45, vs: { scheduled: 18, done: 22, due: 5 } },
+    age_5_6: { total: 35, vs: { scheduled: 15, done: 18, due: 2 } },
+  },
+};
+
+// ---------- Sample children (demo data) ----------
+const CHILDREN = [
+  { name: 'Aarav Patel',   uid: 'DEMO/DCC1/CH-0001', father: 'Hiren Patel',   gender: 'M', dob: '15-08-2024', age: '1 yr 9 mo', ageMonths: 21, nutAgeBand: 'age_0_2', mileAgeBand: null,        centre: 'DCC Centre - Karjan',           nutVs: 'scheduled', mileVs: null,        active: true },
+  { name: 'Yash Vasava',   uid: 'DEMO/DCC4/CH-0002', father: 'Mukesh Vasava', gender: 'M', dob: '20-06-2024', age: '1 yr 11 mo', ageMonths: 23, nutAgeBand: 'age_0_2', mileAgeBand: null,       centre: 'DCC Centre - Kanjeta',          nutVs: 'done',      mileVs: null,        active: true },
+  { name: 'Diya Solanki',  uid: 'DEMO/DCC1/CH-0003', father: 'Kiran Solanki', gender: 'F', dob: '10-11-2023', age: '2 yr 6 mo', ageMonths: 30, nutAgeBand: 'age_2_3', mileAgeBand: 'age_2_3',  centre: 'DCC Centre - Karjan',           nutVs: 'done',      mileVs: 'scheduled', active: true },
+  { name: 'Ananya Joshi',  uid: 'DEMO/COMP1/CH-0004',father: 'Ravi Joshi',    gender: 'F', dob: '15-05-2023', age: '3 yr',     ageMonths: 36, nutAgeBand: 'age_3_4', mileAgeBand: 'age_3_4',  centre: 'Comparison Village - Sundra',   nutVs: 'scheduled', mileVs: 'done',      active: true },
+  { name: 'Krish Vasava',  uid: 'DEMO/DCC2/CH-0005', father: 'Mahesh Vasava', gender: 'M', dob: '05-02-2023', age: '3 yr 3 mo', ageMonths: 39, nutAgeBand: 'age_3_4', mileAgeBand: 'age_3_4',  centre: 'DCC Centre - Avidha',           nutVs: 'scheduled', mileVs: 'due',       active: true },
+  { name: 'Het Parmar',    uid: 'DEMO/DCC3/CH-0006', father: 'Bhavin Parmar', gender: 'M', dob: '20-01-2022', age: '4 yr 4 mo', ageMonths: 52, nutAgeBand: 'age_4_5', mileAgeBand: 'age_4_5',  centre: 'DCC Centre - Mota Sangadhara',  nutVs: 'due',       mileVs: 'done',      active: true },
+  { name: 'Riya Modi',     uid: 'DEMO/DCC2/CH-0007', father: 'Rakesh Modi',   gender: 'F', dob: '08-12-2020', age: '5 yr 5 mo', ageMonths: 65, nutAgeBand: 'age_5_6', mileAgeBand: 'age_5_6',  centre: 'DCC Centre - Avidha',           nutVs: 'scheduled', mileVs: 'scheduled', active: true },
+];
+
+const SAMPLE_NUTRITION = [
+  { date: '15-04-2026', weight: '14.8 kg', height: '102 cm', muac: '15.2 cm', status: 'Normal · WAZ Normal · HAZ Normal' },
+  { date: '15-03-2026', weight: '14.5 kg', height: '101 cm', muac: '15.1 cm', status: 'Normal' },
+  { date: '15-02-2026', weight: '14.2 kg', height: '100 cm', muac: '15.0 cm', status: 'Normal' },
+  { date: '15-01-2026', weight: '13.9 kg', height: '99 cm',  muac: '14.9 cm', status: 'Normal' },
+];
+
+const SAMPLE_MILESTONE = [
+  { date: '10-04-2026', ageBand: '4-5 yrs', language: 'Average (6/8)', social: 'High (8/8)',     cognitive: 'Average (5/7)', motor: 'High (9/10)',    overall: 'Average' },
+  { date: '10-10-2025', ageBand: '4-5 yrs', language: 'Low (3/8)',     social: 'Average (6/8)', cognitive: 'Low (3/7)',     motor: 'Average (7/10)', overall: 'Low' },
+];
+
+// ---------- State ----------
+let currentNode = 'dcc_home';
+let history = [];
+let inlineFilter = null;
+let monthFilter = null;
+
+// ---------- DOM refs ----------
+const $title = document.getElementById('screenTitle');
+const $content = document.getElementById('screenContent');
+const $back = document.getElementById('backBtn');
+const $crumbs = document.getElementById('breadcrumbList');
+const $actions = document.getElementById('actionList');
+const $meta = document.getElementById('nodeMeta');
+const $modal = document.getElementById('modal');
+const $modalBackdrop = document.getElementById('modalBackdrop');
+
+// ---------- Navigation ----------
+function navigate(nodeId, opts = {}) {
+  if (!NODES[nodeId]) return;
+  history.push({ node: currentNode, filter: inlineFilter, month: monthFilter });
+  currentNode = nodeId;
+  inlineFilter = null;
+  monthFilter = null;
+  render();
+}
+function goBack() {
+  if (!history.length) return;
+  const prev = history.pop();
+  currentNode = prev.node;
+  inlineFilter = prev.filter;
+  monthFilter = prev.month || null;
+  render();
+}
+function openForm(nodeId) {
+  const n = NODES[nodeId];
+  if (!n || n.type !== 'form') return;
+  $modal.innerHTML = `
+    <div class="modal-icon">${n.formId && n.formId.endsWith('graph') ? '↗' : '+'}</div>
+    <h3>${n.formLabel}</h3>
+    <div class="modal-formid">${n.formId}</div>
+    <p>This screen would open the linked form for data entry.</p>
+    <p class="modal-note">Form fields, validations, and skip logic are defined in the form spec — not in this navigation flow.</p>
+    <button onclick="closeModal()">Got it</button>
+  `;
+  $modalBackdrop.classList.add('open');
+}
+function closeModal() { $modalBackdrop.classList.remove('open'); }
+$modalBackdrop.addEventListener('click', e => { if (e.target === $modalBackdrop) closeModal(); });
+
+function openMonthFilter(monitoringData) {
+  const months = [...new Set(monitoringData.map(m => m.date.slice(3)))];
+  $modal.innerHTML = `
+    <div class="modal-icon">⌕</div>
+    <h3>Filter by month</h3>
+    <p>Show only monitoring entries from the selected month.</p>
+    <div class="month-options">
+      <button class="month-option ${!monthFilter ? 'selected' : ''}" onclick="setMonthFilter(null)">All months</button>
+      ${months.map(mo => `<button class="month-option ${monthFilter === mo ? 'selected' : ''}" onclick="setMonthFilter('${mo}')">${monthLabel(mo)}</button>`).join('')}
+    </div>
+    <button onclick="closeModal()">Cancel</button>
+  `;
+  $modalBackdrop.classList.add('open');
+}
+function setMonthFilter(val) { monthFilter = val; closeModal(); render(); }
+function monthLabel(mmYyyy) {
+  const [mo, yr] = mmYyyy.split('-');
+  const names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return `${names[parseInt(mo,10) - 1]} ${yr}`;
+}
+
+// ---------- Click delegation ----------
+$content.addEventListener('click', e => {
+  const navEl = e.target.closest('[data-nav]');
+  if (navEl) { navigate(navEl.dataset.nav); return; }
+  const formEl = e.target.closest('[data-form]');
+  if (formEl) { openForm(formEl.dataset.form); return; }
+  const filterEl = e.target.closest('[data-filter]');
+  if (filterEl) {
+    inlineFilter = (inlineFilter === filterEl.dataset.filter) ? null : filterEl.dataset.filter;
+    render();
+    return;
+  }
+});
+$back.addEventListener('click', goBack);
+$crumbs.addEventListener('click', e => {
+  const li = e.target.closest('li[data-nav]');
+  if (!li) return;
+  const targetId = li.dataset.nav;
+  while (history.length && currentNode !== targetId) {
+    const prev = history.pop();
+    currentNode = prev.node;
+    inlineFilter = prev.filter;
+    monthFilter = prev.month || null;
+    if (currentNode === targetId) break;
+  }
+  if (currentNode !== targetId) currentNode = targetId;
+  render();
+});
+
+// ---------- Render dispatch ----------
+function render() {
+  const node = NODES[currentNode];
+  $title.textContent = screenTitle(currentNode);
+  $back.disabled = history.length === 0;
+  $content.innerHTML = '';
+  const out = templateFor(currentNode)();
+  $content.appendChild(out.dom);
+  renderActions(out.actions || []);
+  renderMeta(currentNode);
+  renderBreadcrumb();
+}
+
+function screenTitle(nodeId) {
+  const n = NODES[nodeId];
+  if (nodeId === 'dcc_home') return 'DCC Home';
+  if (nodeId === 'dcc_child_profile') return 'Child Profile';
+  if (n.name === 'Scheduled' || n.name === 'Done' || n.name === 'Due') {
+    const parent = NODES[n.parent];
+    return `${parent.name} · ${n.name}`;
+  }
+  return n.name;
+}
+
+function templateFor(nodeId) {
+  if (nodeId === 'dcc_home') return renderHome;
+  if (nodeId === 'dcc_nutrition') return () => renderCategory('nutrition');
+  if (nodeId === 'dcc_milestone') return () => renderCategory('milestone');
+  if (/^dcc_(nutrition|milestone)_age_\d+_\d+$/.test(nodeId)) return () => renderCohort(nodeId);
+  if (nodeId === 'dcc_child_profile') return renderProfile;
+  return renderUnknown;
+}
+
+// ---------- DOM helper ----------
+function el(tag, attrs = {}, children = []) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('data-')) e.setAttribute(k, v);
+    else e[k] = v;
+  }
+  (Array.isArray(children) ? children : [children]).forEach(c => {
+    if (c == null) return;
+    if (typeof c === 'string') e.appendChild(document.createTextNode(c));
+    else e.appendChild(c);
+  });
+  return e;
+}
+
+// ---------- Card helpers ----------
+function bucketCard(label, num, navId, extraClass = '') {
+  return el('div', { class: `bucket-card ${extraClass}`, 'data-nav': navId }, [
+    el('span', { class: 'num', textContent: num }),
+    el('span', { class: 'lbl', textContent: label }),
+  ]);
+}
+function statusChip(label, num, severity = '') {
+  return el('div', { class: `status-chip ${severity}` }, [
+    el('span', { class: 'num', textContent: num }),
+    el('span', { class: 'lbl', textContent: label }),
+  ]);
+}
+function statusChipFilter(label, num, filterKey) {
+  const isActive = inlineFilter === filterKey;
+  return el('div', { class: `status-chip clickable ${isActive ? 'filter-active' : ''}`, 'data-filter': filterKey }, [
+    el('span', { class: 'num', textContent: num }),
+    el('span', { class: 'lbl', textContent: label }),
+  ]);
+}
+function addButton(label, formId) {
+  return el('button', { class: 'add-btn', 'data-form': formId }, [
+    el('span', { class: 'plus', textContent: '+' }),
+    el('span', { textContent: label.replace(/^\+\s*/, '') }),
+  ]);
+}
+function standaloneFormCard(title, sub, formId) {
+  return el('div', { class: 'bucket-card standalone-form', 'data-form': formId }, [
+    el('span', { class: 'standalone-badge', textContent: 'FORM' }),
+    el('span', { class: 'lbl-title', textContent: title }),
+    el('span', { class: 'lbl-sub', textContent: sub }),
+  ]);
+}
+
+// ---------- Renderers ----------
+function renderHome() {
+  const dom = el('div', {}, [
+    el('div', { class: 'total-bar' }, [
+      el('span', { class: 'num', textContent: COUNTS.total }),
+      el('span', { class: 'lbl', textContent: 'Total Children Enrolled · 0-6 yrs' }),
+    ]),
+    el('div', { class: 'card-grid single' }, [
+      standaloneFormCard('Child Enrollment', 'One-time per child · Basic Info', 'dcc_child_enrollment'),
+      bucketCard('Nutrition Monitoring', COUNTS.nutrition.total, 'dcc_nutrition'),
+      bucketCard('Developmental Milestones', COUNTS.milestone.total, 'dcc_milestone'),
+    ]),
+  ]);
+  return {
+    dom,
+    actions: [
+      { kind: 'FORM', name: 'Tap "Child Enrollment" card (standalone form, highlighted)', target: 'dcc_child_enrollment' },
+      { kind: 'NAVIGATE', name: 'Tap "Nutrition Monitoring" card', target: 'dcc_nutrition' },
+      { kind: 'NAVIGATE', name: 'Tap "Developmental Milestones" card', target: 'dcc_milestone' },
+    ],
+  };
+}
+
+function renderCategory(type) {
+  const cfg = {
+    nutrition: {
+      counts: COUNTS.nutrition,
+      buckets: [
+        ['0 to 2 years', 'dcc_nutrition_age_0_2', COUNTS.nutrition.age_0_2],
+        ['2 to 3 years', 'dcc_nutrition_age_2_3', COUNTS.nutrition.age_2_3],
+        ['3 to 4 years', 'dcc_nutrition_age_3_4', COUNTS.nutrition.age_3_4],
+        ['4 to 5 years', 'dcc_nutrition_age_4_5', COUNTS.nutrition.age_4_5],
+        ['5 to 6 years', 'dcc_nutrition_age_5_6', COUNTS.nutrition.age_5_6],
+      ],
+      label: 'Children for monthly nutrition tracking',
+    },
+    milestone: {
+      counts: COUNTS.milestone,
+      buckets: [
+        ['2 to 3 years', 'dcc_milestone_age_2_3', COUNTS.milestone.age_2_3],
+        ['3 to 4 years', 'dcc_milestone_age_3_4', COUNTS.milestone.age_3_4],
+        ['4 to 5 years', 'dcc_milestone_age_4_5', COUNTS.milestone.age_4_5],
+        ['5 to 6 years', 'dcc_milestone_age_5_6', COUNTS.milestone.age_5_6],
+      ],
+      label: 'Children for 6-monthly milestone assessment · 2-6 yrs only',
+    },
+  }[type];
+
+  const dom = el('div', {}, [
+    el('div', { class: 'total-bar' }, [
+      el('span', { class: 'num', textContent: cfg.counts.total }),
+      el('span', { class: 'lbl', textContent: cfg.label }),
+    ]),
+    el('div', { class: 'section-label', textContent: 'Age Bands · tap to see children' }),
+    el('div', { class: 'card-grid' }, cfg.buckets.map(([name, id, count]) => bucketCard(name, count, id))),
+  ]);
+
+  return {
+    dom,
+    actions: cfg.buckets.map(b => ({ kind: 'NAVIGATE', name: `Tap "${b[0]}" card`, target: b[1] })),
+  };
+}
+
+function renderCohort(nodeId) {
+  const isNutrition = nodeId.includes('_nutrition_');
+  const track = isNutrition ? 'Nutrition' : 'Milestone';
+  const breakdown = isNutrition ? COUNTS.nutrition_age_breakdown : COUNTS.milestone_age_breakdown;
+  const ageKey = nodeId.replace(/^dcc_(nutrition|milestone)_/, '');
+  const c = breakdown[ageKey];
+
+  const matching = CHILDREN.filter(child => {
+    return isNutrition ? child.nutAgeBand === ageKey : child.mileAgeBand === ageKey;
+  });
+  const vsField = isNutrition ? 'nutVs' : 'mileVs';
+  const filtered = inlineFilter ? matching.filter(child => child[vsField] === inlineFilter) : matching;
+
+  const dom = el('div', {}, [
+    el('input', { class: 'search-bar', placeholder: 'Search children by name, UID, centre…' }),
+    el('div', { class: 'filter-row' }, [
+      el('span', { class: 'count', html: `<strong>${matching.length}</strong> children · ${track}${inlineFilter ? ` · ${inlineFilter}` : ''}` }),
+      el('button', { class: 'filter-icon', innerHTML: '⌕ Centre' }),
+    ]),
+    el('div', { class: 'section-label', textContent: 'Visit Status · tap to filter list inline' }),
+    el('div', { class: 'status-row' }, [
+      statusChipFilter('Scheduled', c.vs.scheduled, 'scheduled'),
+      statusChipFilter('Done', c.vs.done, 'done'),
+      statusChipFilter('Due', c.vs.due, 'due'),
+    ]),
+    filtered.length === 0
+      ? el('div', { class: 'empty-state', textContent: 'No children match this filter in the sample data.' })
+      : el('div', {}, filtered.map(ch => childCard(ch))),
+  ]);
+
+  return {
+    dom,
+    actions: [
+      { kind: 'FILTER', name: 'Tap any Visit Status chip', target: '— inline filter (no navigation)' },
+      ...filtered.map(ch => ({ kind: 'NAVIGATE', name: `Tap "${ch.name}" card`, target: 'dcc_child_profile' })),
+      { kind: 'CHROME', name: 'Search bar', target: '— inline text filter' },
+      { kind: 'CHROME', name: 'Centre filter funnel', target: '— overlay' },
+    ],
+  };
+}
+
+function childCard(c) {
+  return el('div', { class: 'beneficiary-card', 'data-nav': 'dcc_child_profile' }, [
+    el('span', { class: 'name', textContent: c.name }),
+    el('div', { class: 'meta', html: `UID: ${c.uid} · ${c.gender} · DOB ${c.dob} · Age ${c.age}` }),
+    el('div', { class: 'meta meta-row', html: `Father: ${c.father} · ${c.centre}` }),
+  ]);
+}
+
+function renderProfile() {
+  const child = CHILDREN[5]; // Het Parmar (4-5 yrs, has both nutrition and milestone history)
+  const milestoneFormId = `dcc_milestone_form_${child.mileAgeBand.replace('age_', '')}`;
+
+  const header = el('div', { class: 'profile-header' }, [
+    el('a', { class: 'edit-link', 'data-form': 'dcc_child_enrollment' }, ['Edit']),
+    el('span', { class: 'name', textContent: child.name }),
+    el('dl', {}, [
+      el('dt', { textContent: 'UID' }),       el('dd', { textContent: child.uid }),
+      el('dt', { textContent: 'Father' }),    el('dd', { textContent: child.father }),
+      el('dt', { textContent: 'Gender' }),    el('dd', { textContent: child.gender }),
+      el('dt', { textContent: 'DOB' }),       el('dd', { textContent: child.dob }),
+      el('dt', { textContent: 'Age' }),       el('dd', { textContent: child.age }),
+      el('dt', { textContent: 'Centre' }),    el('dd', { textContent: child.centre }),
+    ]),
+  ]);
+
+  const growthChart = el('div', { class: 'growth-chart-link', 'data-form': 'dcc_child_growth_chart' }, [
+    el('span', { class: 'label', textContent: 'Growth Chart' }),
+    el('span', { class: 'arrow', textContent: '→' }),
+  ]);
+
+  // Nutrition section
+  const nutritionFiltered = monthFilter
+    ? SAMPLE_NUTRITION.filter(m => m.date.slice(3) === monthFilter)
+    : SAMPLE_NUTRITION;
+  const nutFilterBtn = el('button', {
+    class: 'filter-icon-mini' + (monthFilter ? ' active' : ''),
+    onclick: () => openMonthFilter([...SAMPLE_NUTRITION, ...SAMPLE_MILESTONE]),
+    textContent: monthFilter ? `⌕ ${monthLabel(monthFilter)}` : '⌕ Month',
+  });
+  const nutSectionRow = el('div', { class: 'section-label with-action' }, [
+    el('span', { class: 'label-text', textContent: 'Nutrition Monitoring history' }),
+    nutFilterBtn,
+  ]);
+  const nutEntries = nutritionFiltered.length === 0
+    ? el('div', { class: 'empty-state', textContent: 'No nutrition entries for this filter.' })
+    : el('div', {}, nutritionFiltered.map(m => el('div', { class: 'monitoring-entry' }, [
+        el('div', { class: 'data' }, [
+          el('div', { class: 'date', textContent: m.date }),
+          el('div', { class: 'stats', html: `Wt <strong>${m.weight}</strong> · Ht <strong>${m.height}</strong> · MUAC ${m.muac} · ${m.status}` }),
+        ]),
+        el('span', { class: 'edit-link', 'data-form': 'dcc_nutrition_form', textContent: 'Edit' }),
+      ])));
+  const nutAddBtn = addButton('+ Add Nutrition Monitoring', 'dcc_nutrition_form');
+
+  // Milestone section
+  const milestoneFiltered = monthFilter
+    ? SAMPLE_MILESTONE.filter(m => m.date.slice(3) === monthFilter)
+    : SAMPLE_MILESTONE;
+  const mileSectionRow = el('div', { class: 'section-label', textContent: `Milestone Assessment history · age-band routed (${child.mileAgeBand.replace('age_', '').replace('_', '-')} yrs form)` });
+  const mileEntries = milestoneFiltered.length === 0
+    ? el('div', { class: 'empty-state', textContent: 'No milestone entries for this filter.' })
+    : el('div', {}, milestoneFiltered.map(m => el('div', { class: 'monitoring-entry' }, [
+        el('div', { class: 'data' }, [
+          el('div', { class: 'date', textContent: `${m.date} · ${m.ageBand}` }),
+          el('div', { class: 'stats', html: `Lang: ${m.language} · Social: ${m.social}<br>Cognitive: ${m.cognitive} · Motor: ${m.motor} · <strong>Overall: ${m.overall}</strong>` }),
+        ]),
+        el('span', { class: 'edit-link', 'data-form': milestoneFormId, textContent: 'Edit' }),
+      ])));
+  const mileAddBtn = addButton(`+ Add Milestone Assessment (${child.mileAgeBand.replace('age_', '').replace('_', '-')} yrs)`, milestoneFormId);
+
+  const dom = el('div', {}, [
+    header,
+    growthChart,
+    nutSectionRow,
+    nutEntries,
+    nutAddBtn,
+    el('div', { style: 'margin-top: 20px' }, [
+      mileSectionRow,
+      mileEntries,
+      mileAddBtn,
+    ]),
+  ]);
+
+  return {
+    dom,
+    actions: [
+      { kind: 'FORM', name: 'Tap "Edit" link in header', target: 'dcc_child_enrollment' },
+      { kind: 'FORM', name: 'Tap "Growth Chart" link', target: 'dcc_child_growth_chart' },
+      { kind: 'FILTER', name: 'Tap "⌕ Month" funnel', target: '— opens month picker, filters both sections' },
+      ...nutritionFiltered.map(m => ({ kind: 'FORM', name: `Edit nutrition entry from ${m.date}`, target: 'dcc_nutrition_form' })),
+      { kind: 'FORM', name: 'Tap "+ Add Nutrition Monitoring" button', target: 'dcc_nutrition_form' },
+      ...milestoneFiltered.map(m => ({ kind: 'FORM', name: `Edit milestone entry from ${m.date}`, target: milestoneFormId })),
+      { kind: 'FORM', name: `Tap "+ Add Milestone Assessment" (age-routed to ${milestoneFormId})`, target: milestoneFormId },
+    ],
+  };
+}
+
+function renderUnknown() {
+  return { dom: el('div', { class: 'empty-state', textContent: 'No template for this node.' }), actions: [] };
+}
+
+// ---------- Inspector ----------
+function renderActions(actions) {
+  $actions.innerHTML = '';
+  if (!actions.length) {
+    $actions.appendChild(el('li', { textContent: 'No interactive elements on this screen.' }));
+    return;
+  }
+  actions.forEach(a => {
+    const li = el('li', {}, [
+      el('div', { class: 'action-kind', textContent: a.kind }),
+      el('div', { class: 'action-name', textContent: a.name }),
+      el('div', { class: 'action-detail' }, [
+        el('span', { class: 'action-arrow', textContent: '→' }),
+        el('span', { class: 'action-target', textContent: a.target }),
+      ]),
+    ]);
+    $actions.appendChild(li);
+  });
+}
+
+function renderMeta(nodeId) {
+  const n = NODES[nodeId];
+  $meta.innerHTML = '';
+  const rows = [['_id', nodeId], ['type', n.type]];
+  if (n.formId) rows.push(['formId', n.formId]);
+  if (n.parent) rows.push(['parent', n.parent]);
+  rows.forEach(([k, v]) => {
+    $meta.appendChild(el('dt', { textContent: k }));
+    $meta.appendChild(el('dd', { textContent: v }));
+  });
+}
+
+function renderBreadcrumb() {
+  $crumbs.innerHTML = '';
+  const path = [...history.map(h => h.node), currentNode];
+  path.forEach((nid, i) => {
+    const n = NODES[nid];
+    if (!n) return;
+    const li = el('li', { 'data-nav': nid }, [n.name]);
+    if (i === path.length - 1) li.classList.add('current');
+    $crumbs.appendChild(li);
+  });
+}
+
+// ---------- Init ----------
+render();
+</script>
+
+</body>
+</html>
