@@ -43,6 +43,11 @@
     overflow-x: hidden;
   }
 
+  /* ===== Back link ===== */
+  .back-link { padding: 12px 56px 0; font-size: 13px; color: var(--ink-soft); }
+  .back-link a { color: var(--ink-soft); text-underline-offset: 3px; }
+  .back-link a:hover { color: var(--accent-deep); }
+
   /* ===== Top bar ===== */
   .page-header {
     padding: 28px 56px;
@@ -922,11 +927,14 @@
   @media (max-width: 900px) {
     .stage { grid-template-columns: 1fr; gap: 32px; padding: 24px; }
     .inspector-panel { position: static; }
+    .back-link { padding: 12px 24px 0; }
     .page-header { padding: 20px 24px; flex-direction: column; align-items: flex-start; gap: 8px; }
   }
 </style>
 </head>
 <body>
+
+<p class="back-link"><a href="/health-app-flows/">← All three previews</a> · <a href="https://samarthrana.github.io/#health">Samarth Rana's portfolio</a></p>
 
 <header class="page-header">
   <div class="brand">
